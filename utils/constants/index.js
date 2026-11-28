@@ -1,5 +1,3 @@
-import { sites } from '@/config/sites';
-
 export const navItems = [
   {
     label: 'nav_homepage_title',
@@ -21,14 +19,16 @@ export const navItems = [
   },
   {
     label: 'nav_video_83s_title',
-    path: `https://${sites['83s'].domain}/`,
+    site: '83s',
+    path: '/',
     external: true,
     children: false,
     visible: true,
   },
   {
     label: 'nav_photography_title',
-    path: `https://${sites.gsd00.domain}/`,
+    site: 'gsd00',
+    path: '/',
     external: true,
     children: false,
     visible: true,
@@ -36,6 +36,21 @@ export const navItems = [
   {
     label: 'nav_gallery_title',
     path: '/gallery',
+    children: false,
+    visible: true,
+  },
+  {
+    label: 'nav_creative_ventures_title',
+    path: 'https://lamechadedios.com/',
+    external: true,
+    children: false,
+    visible: true,
+  },
+  {
+    label: 'nav_originals_title',
+    site: '83s',
+    path: '/en-todas-las-canchas',
+    external: true,
     children: false,
     visible: true,
   },

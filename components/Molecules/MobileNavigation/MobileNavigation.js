@@ -19,14 +19,19 @@ const MobileNavigation = ({
       <Link href="/">
         <SiteLogo variant="mobile" />
       </Link>
-      <Hamburger open={menuOpen} setOpen={setMenuOpen} />
+      <div
+        className={`z-20 flex items-center gap-3 ${menuOpen ? 'text-white' : ''}`}
+      >
+        <LanguageSwitcher />
+        <Hamburger open={menuOpen} setOpen={setMenuOpen} />
+      </div>
       <ul
-        className={`ps-8 flex flex-col gap-1 justify-center fixed inset-x-0 top-0 h-dvh text-white transition-all bg-black bg-opacity-95 ${menuOpen ? 'translate-y-0' : '-translate-y-full invisible'}`}
+        className={`ps-8 flex flex-col gap-1 justify-center fixed inset-x-0 top-0 h-dvh text-white transition-all bg-black ${menuOpen ? 'translate-y-0' : '-translate-y-full invisible'}`}
       >
         {navItems
           .filter((item) => item.visible)
           .map((item) => (
-            <li className="text-xl font-bold" key={item.label}>
+            <li className="text-xl font-bold uppercase" key={item.label}>
               {!item.children && (
                 <Link
                   href={item.path}
@@ -53,9 +58,6 @@ const MobileNavigation = ({
                 ))}
             </li>
           ))}
-        <li>
-          <LanguageSwitcher />
-        </li>
       </ul>
     </nav>
   );
