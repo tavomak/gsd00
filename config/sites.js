@@ -17,6 +17,8 @@ export const sites = {
       'nav_projects_title',
       'nav_gallery_title',
       'nav_video_83s_title',
+      'nav_creative_ventures_title',
+      'nav_originals_title',
       'nav_about_title',
       'nav_contact_title',
     ],
@@ -50,6 +52,8 @@ export const sites = {
       'nav_homepage_title',
       'nav_video_title',
       'nav_photography_title',
+      'nav_creative_ventures_title',
+      'nav_originals_title',
       'nav_about_title',
       'nav_contact_title',
     ],
@@ -91,4 +95,18 @@ export function siteFromHost(host = '') {
 
 export function getSiteConfig(siteKey) {
   return sites[siteKey] || sites[DEFAULT_SITE];
+}
+
+// Absolute URL of `path` on another site, keeping the current environment:
+// 83s.localhost:3000 -> gsd00.localhost:3000, 83scontent.com -> gsd00.com.
+// Unknown hosts (previews, SSR) fall back to the production domain.
+export function getSiteUrl(siteKey, path = '/', location) {
+  const target = getSiteConfig(siteKey);
+  const prod = `https://${target.domain}${path}`;
+  if (!location) return prod;
+  const { hostname, host, protocol } = location;
+  if (hostname.endsWith('localhost')) {
+    return `${protocol}//${host.replace(/^(83s|gsd00)/, target.key)}${path}`;
+  }
+  return prod;
 }

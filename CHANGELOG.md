@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/tavomak/gsd00/compare/v1.5.0...v1.6.0) (2026-11-28)
+
+
+### Features
+
+* update menu ([6a5de14](https://github.com/tavomak/gsd00/commit/6a5de149d56b7ca63c4141e6375f78c028c2bf85))
+
 # [1.5.0](https://github.com/tavomak/gsd00/compare/v1.4.1...v1.5.0) (2026-11-28)
 
 
