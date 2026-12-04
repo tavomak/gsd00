@@ -84,7 +84,7 @@ export const creativeVenturesLandings = [
     id: 'la-mecha-de-dios',
     path: 'https://lamechadedios.com/',
     title: 'La Mecha de Dios',
-    image: '/creative-ventures/la-mecha-de-dios.jpg',
+    image: '/creative-ventures/la-mecha-de-dios-encendedores.jpg',
   },
   {
     id: 'cansed',
