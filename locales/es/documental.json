@@ -60,6 +60,24 @@
     "body": "Diego Justo, fundador y referente de la Filial Argentina, cuenta cómo nació la idea de este proyecto, el trabajo de la comunidad y lo que significa mantener viva la pasión albiceleste desde lejos.",
     "image_alt": "Diego Justo durante la entrevista, con la camiseta de la Selección"
   },
+  "collaborations": [
+    {
+      "label": "Colaboración cultural del proyecto",
+      "name": "OGHAM",
+      "tagline": "Cerveza artesana & En todas las canchas",
+      "lead": "OGHAM se suma a En todas las canchas somos Argentina como partner cultural del proyecto.",
+      "body": "Una colaboración que celebra la identidad argentina fuera de Argentina, acompañando el documental con una edición limitada que une fútbol, comunidad, cultura y encuentro.",
+      "image_alt": "Lata de cerveza OGHAM, edición limitada En todas las canchas somos Argentina"
+    },
+    {
+      "label": "Colaboración creativa del proyecto",
+      "name": "12NA",
+      "tagline": "Upcycling & Creative Collaboration",
+      "lead": "La colaboración con 12NA nace del desarrollo de prendas exclusivas para En todas las canchas somos Argentina.",
+      "body": "A través del upcycling, se resignifican textiles existentes, dando lugar a piezas únicas que conectan la identidad, la cultura y el fútbol desde una mirada creativa y sostenible.",
+      "image_alt": "El equipo de 12NA en su taller, rodeado de prendas"
+    }
+  ],
   "sponsors": {
     "label": "Marcas que",
     "title": "Fueron parte",

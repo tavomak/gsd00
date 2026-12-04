@@ -60,6 +60,24 @@
     "body": "Diego Justo, founder and leading figure of Filial Argentina, tells how the idea for this project was born, the work of the community and what it means to keep the albiceleste passion alive from afar.",
     "image_alt": "Diego Justo during the interview, wearing the national team shirt"
   },
+  "collaborations": [
+    {
+      "label": "Cultural collaboration of the project",
+      "name": "OGHAM",
+      "tagline": "Craft beer & On every pitch",
+      "lead": "OGHAM joins On every pitch we are Argentina as a cultural partner of the project.",
+      "body": "A collaboration that celebrates Argentine identity outside Argentina, accompanying the documentary with a limited edition that brings together football, community, culture and connection.",
+      "image_alt": "OGHAM beer can, On every pitch we are Argentina limited edition"
+    },
+    {
+      "label": "Creative collaboration of the project",
+      "name": "12NA",
+      "tagline": "Upcycling & Creative Collaboration",
+      "lead": "The collaboration with 12NA was born from the development of exclusive garments for On every pitch we are Argentina.",
+      "body": "Through upcycling, existing textiles are given new meaning, resulting in unique pieces that connect identity, culture and football from a creative and sustainable perspective.",
+      "image_alt": "The 12NA team in their workshop, surrounded by garments"
+    }
+  ],
   "sponsors": {
     "label": "Brands that",
     "title": "Were part of it",

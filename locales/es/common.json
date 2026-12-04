@@ -43,6 +43,7 @@
   "contact_form_client_phone_min_length": "Debe tener 9 dígitos",
   "contact_form_submit": "Enviar",
   "footer_copyright": "Todos los derechos reservados",
+  "footer_rights": "© {{year}} 83S Content. Todos los derechos reservados. Todo el contenido original está protegido por la legislación vigente en materia de derechos de autor.",
   "terms_conditions": "Aviso de privacidad",
   "footer_locations": {
     "chile": "Chile",
