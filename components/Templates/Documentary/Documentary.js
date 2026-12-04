@@ -70,6 +70,18 @@ const GALLERY = [
   { src: '/documental/galeria-messi.jpg', className: '' },
 ];
 
+// Same order as collaborations in locales/*/documental.json
+// ponytail: provisional crops from client screenshots, swap for original photos
+const COLLAB_IMAGES = [
+  { src: '/documental/colaboracion-ogham.jpg', width: 1079, height: 506 },
+  { src: '/documental/colaboracion-12na.jpg', width: 1145, height: 574 },
+];
+
+// Full-bleed sections: backgrounds reach the screen edge, text stops at the same
+// lines as the max-w-screen-2xl containers. The section must be a CQ container.
+const BLEED = '[container-type:inline-size]';
+const EDGE_RIGHT = 'lg:pr-[max(2rem,calc(50cqw-736px))]';
+
 export const BASE = '/en-todas-las-canchas';
 
 // Absolute so the nav also works from /galeria; Link keeps the locale prefix.
@@ -229,6 +241,9 @@ export const DocumentaryShell = ({ title, description, onPlay, children }) => {
             </a>
           </p>
         </div>
+        <p className="max-w-3xl px-4 pb-8 mx-auto text-xs text-center text-doc-cream/70">
+          {t('common:footer_rights', { year: new Date().getFullYear() })}
+        </p>
       </footer>
     </Layout>
   );
@@ -325,7 +340,7 @@ const Documentary = () => {
       {/* La mirada del director */}
       <section
         id="mirada"
-        className="grid scroll-mt-16 lg:grid-cols-[1fr_1.15fr] border-y border-white/20"
+        className={`grid scroll-mt-16 lg:grid-cols-[1fr_1.15fr] border-y border-white/20 ${BLEED}`}
       >
         <div className="relative aspect-[3/2] lg:aspect-auto lg:min-h-[420px]">
           <Image
@@ -336,7 +351,9 @@ const Documentary = () => {
             className="object-cover"
           />
         </div>
-        <div className="px-6 py-12 bg-doc-cream text-doc-navy md:px-12 lg:py-16 lg:flex lg:flex-col lg:justify-center">
+        <div
+          className={`px-4 py-12 bg-doc-cream text-doc-navy md:px-8 lg:pl-12 lg:py-16 lg:flex lg:flex-col lg:justify-center ${EDGE_RIGHT}`}
+        >
           <FadeIn>
             <Label className="font-bold">{t('director.label')}</Label>
             <blockquote className="mt-4 text-3xl italic leading-tight font-doc-serif md:text-4xl">
@@ -424,7 +441,7 @@ const Documentary = () => {
       {/* La filial */}
       <section
         id="filial"
-        className="grid scroll-mt-16 lg:grid-cols-[1fr_1.6fr] border-y border-white/20"
+        className={`grid scroll-mt-16 lg:grid-cols-[1fr_1.6fr] border-y border-white/20 ${BLEED}`}
       >
         <div className="relative aspect-[3/2] lg:aspect-auto lg:min-h-[400px]">
           <Image
@@ -435,7 +452,9 @@ const Documentary = () => {
             className="object-cover object-[35%_center]"
           />
         </div>
-        <FadeIn className="grid gap-8 px-6 py-12 bg-doc-cream text-doc-navy md:px-12 lg:py-16 md:grid-cols-[1.6fr_1fr] md:items-center">
+        <FadeIn
+          className={`grid gap-8 px-4 py-12 bg-doc-cream text-doc-navy md:px-8 lg:pl-12 lg:py-16 md:grid-cols-[1.6fr_1fr] md:items-center ${EDGE_RIGHT}`}
+        >
           <div>
             <Label className="font-bold">{t('filial.label')}</Label>
             <h2 className="mt-2 text-5xl italic font-extrabold uppercase font-doc-display md:text-6xl">
@@ -450,6 +469,38 @@ const Documentary = () => {
             <p>{t('filial.body')}</p>
           </div>
         </FadeIn>
+      </section>
+
+      {/* Colaboraciones */}
+      <section
+        id="colaboraciones"
+        className="grid w-full gap-4 px-4 py-12 mx-auto scroll-mt-16 max-w-screen-2xl md:px-8 md:py-16 lg:grid-cols-2"
+      >
+        {t('collaborations', {}, { returnObjects: true }).map((item, i) => (
+          <FadeIn
+            key={item.name}
+            delay={i * 0.1}
+            className="flex flex-col overflow-hidden rounded bg-doc-cream text-doc-navy"
+          >
+            <Image
+              {...COLLAB_IMAGES[i]}
+              alt={item.image_alt}
+              sizes="(min-width: 1536px) 728px, (min-width: 1024px) 50vw, 100vw"
+              className="object-cover w-full h-auto aspect-[2/1]"
+            />
+            <article className="px-6 py-12 md:px-12">
+              <Label className="font-bold">{item.label}</Label>
+              <h2 className="mt-4 text-7xl italic font-extrabold leading-none uppercase font-doc-display md:text-8xl">
+                {item.name}
+              </h2>
+              <Label className="mt-2 font-bold">{item.tagline}</Label>
+              <p className="max-w-2xl mt-8 text-xl italic font-doc-serif md:text-2xl">
+                {item.lead}
+              </p>
+              <p className="max-w-2xl mt-6 md:text-lg">{item.body}</p>
+            </article>
+          </FadeIn>
+        ))}
       </section>
 
       {/* Marcas */}
