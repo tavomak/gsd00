@@ -1,3 +1,10 @@
+# [1.7.0](https://github.com/tavomak/gsd00/compare/v1.6.0...v1.7.0) (2026-12-04)
+
+
+### Features
+
+* collaborations section and layout tweaks on documentary landing ([62c591d](https://github.com/tavomak/gsd00/commit/62c591dc4a45c5949ca63974ef98002845201c67))
+
 # [1.6.0](https://github.com/tavomak/gsd00/compare/v1.5.0...v1.6.0) (2026-11-28)
 
 
