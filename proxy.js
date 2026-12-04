@@ -13,12 +13,18 @@ const MIGRATED = new Set([
   '/about',
   '/contact',
   '/gallery',
+  '/originals',
+  '/creative-ventures',
+  '/cansed',
+  '/cassetica',
   '/projects',
   '/en-todas-las-canchas',
 ]);
 const SITE_KEYS = new Set(Object.keys(sites));
 
 function isMigrated(pathname) {
+  // Files in public/ may share a route prefix (public/cansed/ vs /cansed).
+  if (/\.\w+$/.test(pathname)) return false;
   if (MIGRATED.has(pathname)) return true;
   return [...MIGRATED].some((p) => p !== '/' && pathname.startsWith(`${p}/`));
 }

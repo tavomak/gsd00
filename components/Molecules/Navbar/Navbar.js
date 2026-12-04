@@ -1,28 +1,24 @@
 import { useState, useEffect, useMemo } from 'react';
 import { navItems } from '@/utils';
 import { useRouter } from 'next/router';
-import { useSite } from '@/contexts/SiteContext';
-import { getSiteUrl } from '@/config/sites';
+import { useSite, useSiteHref } from '@/contexts/SiteContext';
 import MobileNavigation from '../MobileNavigation';
 import DesktopNavigation from '../DesktopNavigation';
 
 const Navbar = () => {
   const router = useRouter();
-  const { site, config } = useSite();
-  // Cross-site links need the real host; resolve after mount to avoid hydration mismatch.
-  const [location, setLocation] = useState(null);
-  useEffect(() => setLocation(window.location), []);
+  const { config } = useSite();
+  const siteHref = useSiteHref();
   const filteredNavItems = useMemo(
     () =>
       navItems
         .filter((item) => config.navKeys?.includes(item.label))
         .map((item) => {
           if (!item.site) return item;
-          // Same site: plain internal link (router). Other site: same env, other host.
-          if (item.site === site) return { ...item, external: false };
-          return { ...item, path: getSiteUrl(item.site, item.path, location) };
+          const { href, external } = siteHref(item.site, item.path);
+          return { ...item, path: href, external };
         }),
-    [config.navKeys, site, location]
+    [config.navKeys, siteHref]
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [showSubMenu, setShowSubMenu] = useState(false);
@@ -60,7 +56,6 @@ const Navbar = () => {
           navItems={filteredNavItems}
           showSubMenu={showSubMenu}
           setShowSubMenu={setShowSubMenu}
-          handleClick={handleClick}
         />
       )}
     </header>

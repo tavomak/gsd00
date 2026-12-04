@@ -1,0 +1,52 @@
+{
+  "seo": {
+    "title": "CANSED — Independent Canned Liquids",
+    "description": "CANSED is a concept built around independent canned liquids. A simple, versatile and universal container that turns everyday life into new possibilities."
+  },
+  "nav": {
+    "concept": "CONCEPT",
+    "products": "PRODUCTS",
+    "experiences": "EXPERIENCES",
+    "collaborations": "COLLABORATIONS"
+  },
+  "hero": {
+    "title": "YOU CAN DO\nEVERYTHING.",
+    "descriptor": "INDEPENDENT CANNED LIQUIDS.",
+    "body": "CANSED is a concept built around independent canned liquids. A simple, versatile and universal container that turns everyday life into new possibilities.",
+    "image_alt": "Silver CANSED can"
+  },
+  "photos": {
+    "lemon_alt": "CANSED lemon tree",
+    "orange_alt": "CANSED orange tree"
+  },
+  "concept": {
+    "title": "More\nthan a can.",
+    "body": [
+      "CANSED is an independent platform connecting liquids, brands, people and places.",
+      "Beyond canning, we create commercial spaces, marketing opportunities and points of sale for independent brands and partners looking to reach new audiences.",
+      "From mobile bars and festivals to cultural spaces and brand activations, we create new ways to experience, promote and sell liquids.",
+      "One universal format: the can."
+    ],
+    "claim": "ONE FORMAT. ENDLESS POSSIBILITIES."
+  },
+  "products": {
+    "title": "One format.\nNo limits.",
+    "types": "COCKTAILS\nBEER\nNATURAL JUICES\nMINERAL WATER\nAND MORE.",
+    "image_alt": "Four CANSED cans"
+  },
+  "experiences": {
+    "title": "Anywhere.",
+    "intro": "Mobile bars, canned drinks, events, collaborations and activations. CANSED brings the concept to the streets, festivals, brands and new audiences.",
+    "claim": "80+ CULTURAL SPACES.\nONE INDEPENDENT PLATFORM.",
+    "body": [
+      "Through our partnerships with more than 80 cultural spaces and events throughout the year, CANSED connects independent brands with high-demand environments and new audiences.",
+      "Our business model combines commercial presence, marketing, distribution and direct sales, creating opportunities for brands to operate independently within an active cultural ecosystem.",
+      "The can is our official format. Culture is our meeting point."
+    ],
+    "image_alt": "CANSED mobile bar"
+  },
+  "footer": {
+    "credit": "An original project by 83S Content",
+    "rights": "© 2026 83S Content. All rights reserved. All original content is protected under applicable copyright laws."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "seo": {
+    "title": "CANSED — Independent Canned Liquids",
+    "description": "CANSED es un concepto que nace en torno a los líquidos enlatados independientes. Un envase simple, versátil y universal que transforma lo cotidiano en nuevas posibilidades."
+  },
+  "nav": {
+    "concept": "CONCEPTO",
+    "products": "PRODUCTOS",
+    "experiences": "EXPERIENCIAS",
+    "collaborations": "COLABORACIONES"
+  },
+  "hero": {
+    "title": "YOU CAN DO\nEVERYTHING.",
+    "descriptor": "INDEPENDENT CANNED LIQUIDS.",
+    "body": "CANSED es un concepto que nace en torno a los líquidos enlatados independientes. Un envase simple, versátil y universal que transforma lo cotidiano en nuevas posibilidades.",
+    "image_alt": "Lata plateada CANSED"
+  },
+  "photos": {
+    "lemon_alt": "Limonero CANSED",
+    "orange_alt": "Naranjo CANSED"
+  },
+  "concept": {
+    "title": "More\nthan a can.",
+    "body": [
+      "CANSED es una plataforma independiente que conecta líquidos, marcas, personas y espacios.",
+      "Más allá del enlatado, creamos espacios comerciales, oportunidades de marketing y puntos de venta para marcas independientes y colaboradores que buscan llegar a nuevos públicos.",
+      "Desde barras móviles y festivales hasta espacios culturales y activaciones de marca, creamos nuevas formas de disfrutar, promocionar y comercializar líquidos.",
+      "Un formato universal: la lata."
+    ],
+    "claim": "UN FORMATO. INFINITAS POSIBILIDADES."
+  },
+  "products": {
+    "title": "Un formato.\nSin límites.",
+    "types": "CÓCTELES\nCERVEZA\nZUMOS NATURALES\nAGUA MINERAL\nY MÁS.",
+    "image_alt": "Cuatro latas CANSED"
+  },
+  "experiences": {
+    "title": "En cualquier lugar.",
+    "intro": "Barras móviles, bebidas enlatadas, eventos, colaboraciones y activaciones. CANSED lleva su concepto a las calles, los festivales, las marcas y nuevos públicos.",
+    "claim": "MÁS DE 80 ESPACIOS CULTURALES.\nUNA PLATAFORMA INDEPENDIENTE.",
+    "body": [
+      "A través de nuestras alianzas con más de 80 espacios culturales y eventos a lo largo del año, CANSED conecta marcas independientes con entornos de alta demanda y nuevos públicos.",
+      "Nuestro modelo de negocio combina presencia comercial, marketing, distribución y venta directa, generando oportunidades para que las marcas operen de manera independiente dentro de un ecosistema cultural activo.",
+      "La lata es nuestro formato oficial. La cultura es nuestro punto de encuentro."
+    ],
+    "image_alt": "Barra móvil CANSED"
+  },
+  "footer": {
+    "credit": "Un proyecto original de 83S Content",
+    "rights": "© 2026 83S Content. Todos los derechos reservados. Todo el contenido original está protegido por la legislación vigente en materia de derechos de autor."
+  }
+}

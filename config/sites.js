@@ -23,6 +23,7 @@ export const sites = {
       'nav_contact_title',
     ],
     instagram: 'https://www.instagram.com/gsd00/',
+    extraPaths: ['/cansed', '/cassetica'],
     copyrightName: 'GSD00',
     icons: {
       base: '/favicons/gsd00',
@@ -58,7 +59,12 @@ export const sites = {
       'nav_contact_title',
     ],
     instagram: 'https://www.instagram.com/83s.content/',
-    extraPaths: ['/en-todas-las-canchas', '/en-todas-las-canchas/galeria'],
+    extraPaths: [
+      '/en-todas-las-canchas',
+      '/en-todas-las-canchas/galeria',
+      '/cansed',
+      '/cassetica',
+    ],
     copyrightName: '83s',
     icons: {
       base: '/favicons/83s',

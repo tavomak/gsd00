@@ -1,0 +1,35 @@
+{
+  "seo": {
+    "title": "CASSÉTICA® — Analog Currency",
+    "description": "Somos diseño independiente de cultura musical."
+  },
+  "nav": {
+    "concept": "CONCEPTO",
+    "product": "V.1",
+    "partnerships": "PARTNERSHIPS"
+  },
+  "hero": {
+    "title": "ANALOG\nCURRENCY.",
+    "credit": "VINYL CREDITS.",
+    "body": "Somos diseño independiente de cultura musical."
+  },
+  "photos": {
+    "front_alt": "Cassette y caja CASSÉTICA, vista frontal",
+    "both_sides_alt": "Ambas caras del cassette",
+    "rear_alt": "Vista trasera del cassette y su caja"
+  },
+  "concept": {
+    "title": "Creamos valor\nanalógico.",
+    "body": [
+      "Apostamos por la reutilización y la circularidad de los formatos físicos.",
+      "Transformamos cassettes en crédito para nuevos vinilos, generando un nuevo modelo de intercambio musical."
+    ]
+  },
+  "partnerships": {
+    "title": "GLOBAL\nRECORD STORES.",
+    "body": [
+      "Colaboramos con las mejores disquerías independientes de todo el mundo para que puedas acceder a tus Vinyl Credits y descubrir, elegir y disfrutar la música que más te gusta.",
+      "Queremos que la música nunca deje de sonar, estés donde estés."
+    ]
+  }
+}
