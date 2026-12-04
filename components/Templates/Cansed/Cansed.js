@@ -178,9 +178,6 @@ const Cansed = () => {
           >
             {t('footer.credit')}
           </Link>
-          <span className="block mt-4 font-bold tracking-[1px]">
-            {t('footer.rights')}
-          </span>
         </footer>
       </div>
     </Layout>

@@ -241,6 +241,9 @@ export const DocumentaryShell = ({ title, description, onPlay, children }) => {
             </a>
           </p>
         </div>
+        <p className="max-w-3xl px-4 pb-8 mx-auto text-xs text-center text-doc-cream/70">
+          {t('common:footer_rights', { year: new Date().getFullYear() })}
+        </p>
       </footer>
     </Layout>
   );

@@ -24,7 +24,6 @@ export const sites = {
     ],
     instagram: 'https://www.instagram.com/gsd00/',
     extraPaths: ['/cansed', '/cassetica'],
-    copyrightName: 'GSD00',
     icons: {
       base: '/favicons/gsd00',
       manifest: '/favicons/gsd00/manifest.json',
@@ -65,7 +64,6 @@ export const sites = {
       '/cansed',
       '/cassetica',
     ],
-    copyrightName: '83s',
     icons: {
       base: '/favicons/83s',
       manifest: '/favicons/83s/manifest.json',
