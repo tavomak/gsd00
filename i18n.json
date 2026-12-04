@@ -3,6 +3,8 @@
   "defaultLocale": "es",
   "pages": {
     "*": ["common"],
+    "/[site]/cansed": ["cansed"],
+    "/[site]/cassetica": ["cassetica"],
     "/[site]/en-todas-las-canchas": ["documental"],
     "/[site]/en-todas-las-canchas/galeria": ["documental"]
   }

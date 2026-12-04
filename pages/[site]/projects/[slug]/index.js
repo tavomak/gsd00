@@ -52,7 +52,9 @@ export async function getStaticPaths({ locales, defaultLocale }) {
       siteEntries.flatMap((siteCfg) =>
         projects
           .filter((p) =>
-            p.categories?.some((c) => c.toLowerCase() === siteCfg.category)
+            p.categories?.some((c) =>
+              [siteCfg.category, 'originals'].includes(c.toLowerCase())
+            )
           )
           .map((p) => ({
             params: { site: siteCfg.key, slug: p.slug },

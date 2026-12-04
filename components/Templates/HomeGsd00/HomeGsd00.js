@@ -1,7 +1,13 @@
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/router';
 import PropTypes from 'prop-types';
-import { galleryImages, buildOrganizationSchema, localePath } from '@/utils';
+import {
+  galleryImages,
+  buildOrganizationSchema,
+  localePath,
+  creativeVenturesLandings,
+} from '@/utils';
+import { useLandings } from '@/components/Molecules/MegaMenu';
 import { useSite } from '@/contexts/SiteContext';
 import useTranslation from 'next-translate/useTranslation';
 import Link from 'next/link';
@@ -31,6 +37,29 @@ const HomeGsd00 = ({ data, siteDomain }) => {
   const router = useRouter();
   const { config } = useSite();
   const orgSchema = buildOrganizationSchema(config);
+  const ventures = useLandings(creativeVenturesLandings);
+
+  const projectSlides = (data.homeProjects || []).map((project) => ({
+    id: project.id,
+    src: project.seoMetadata?.seoImage?.url || project.primaryImage?.url,
+    alt: project.title || 'Project image',
+    title: project.title,
+    href: localePath(lang, `/projects/${project.slug}`),
+  }));
+  const ventureSlides = ventures.map((venture) => ({
+    id: venture.id,
+    src: venture.primaryImage.url,
+    alt: venture.title,
+    title: venture.title,
+    href: venture.href,
+    external: venture.external,
+  }));
+  // Ventures go right after the first project, so they show up early in the loop.
+  const slides = [
+    ...projectSlides.slice(0, 1),
+    ...ventureSlides,
+    ...projectSlides.slice(1),
+  ];
 
   const projectImages = (data.homeProjects || []).map((project) => ({
     id: project.id,
@@ -56,15 +85,7 @@ const HomeGsd00 = ({ data, siteDomain }) => {
         <FadeIn>
           <div className="mx-4">
             <ImageGalleryCarousel
-              items={(data.homeProjects || []).map((project) => ({
-                id: project.id,
-                src:
-                  project.seoMetadata?.seoImage?.url ||
-                  project.primaryImage?.url,
-                alt: project.title || 'Project image',
-                title: project.title,
-                href: localePath(lang, `/projects/${project.slug}`),
-              }))}
+              items={slides}
               autoplay
               loop
               showArrows

@@ -58,8 +58,8 @@ const executeHygraphQuery = async (
   }
 };
 
-export const getProjects = async (query, locales) => {
-  const result = await executeHygraphQuery(query, { locales });
+export const getProjects = async (query, locales, variables) => {
+  const result = await executeHygraphQuery(query, { locales, ...variables });
   return result?.data
     ? result
     : { data: { projects: [] }, error: result.error };

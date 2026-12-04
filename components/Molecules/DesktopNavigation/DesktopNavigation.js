@@ -2,18 +2,15 @@ import Link from 'next/link';
 import useTranslation from 'next-translate/useTranslation';
 import LanguageSwitcher from '@/components/Atoms/LanguageSwitcher';
 import SiteLogo from '@/components/Atoms/SiteLogo';
+import MegaMenu from '@/components/Molecules/MegaMenu';
+import PropTypes from 'prop-types';
 import { AnimatePresence, motion } from 'motion/react';
 
-const DesktopNavigation = ({
-  navItems,
-  showSubMenu,
-  setShowSubMenu,
-  handleClick,
-}) => {
+const DesktopNavigation = ({ navItems, showSubMenu, setShowSubMenu }) => {
   const { t } = useTranslation('common');
   return (
     <nav
-      className="container relative flex items-center justify-between max-w-screen-xl mx-auto text-black md:px-4"
+      className="container flex items-center justify-between max-w-screen-xl mx-auto text-black md:px-4"
       aria-label="Global"
     >
       <div className="flex">
@@ -27,12 +24,29 @@ const DesktopNavigation = ({
           .map((item) => (
             <li
               key={item.label}
-              onMouseEnter={() => setShowSubMenu(item.label)}
-              onMouseLeave={() => setShowSubMenu(null)}
+              // -my/py stretches the hover area down to the panel, so it doesn't close on the way.
+              {...(item.megamenu && {
+                className: 'flex items-center py-4 -my-4',
+                onMouseEnter: () => setShowSubMenu(item.label),
+                onMouseLeave: () => setShowSubMenu(null),
+                onFocus: () => setShowSubMenu(item.label),
+                onBlur: (e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget))
+                    setShowSubMenu(null);
+                },
+                onKeyDown: (e) => {
+                  if (e.key !== 'Escape') return;
+                  e.currentTarget.querySelector('a').focus();
+                  setShowSubMenu(null);
+                },
+              })}
             >
               <Link
                 href={item.path}
                 className="links text-sm font-bold uppercase"
+                {...(item.megamenu && {
+                  'aria-expanded': item.label === showSubMenu,
+                })}
                 {...(item.external && {
                   target: '_blank',
                   rel: 'noopener noreferrer',
@@ -40,29 +54,20 @@ const DesktopNavigation = ({
               >
                 {t(item.label)}
               </Link>
-              {item.children?.length > 1 && (
+              {item.megamenu && (
                 <AnimatePresence>
                   {item.label === showSubMenu && (
+                    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
                     <motion.div
-                      initial={{ opacity: 1, transform: 'translateY(-5px)' }}
-                      animate={{ opacity: 1, transform: 'translateY(15px)' }}
-                      exit={{ opacity: 0, transform: 'translateY(-5px)' }}
+                      initial={{ opacity: 0, y: -5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -5 }}
                       transition={{ duration: 0.2, ease: 'easeInOut' }}
-                      className="absolute p-5 bg-transparent rounded-lg backdrop-blur-sm top-8 "
+                      // Positioned against <header>, so it spans the full screen width.
+                      className="absolute inset-x-0 top-full"
+                      onClick={() => setShowSubMenu(null)}
                     >
-                      <ul className="flex flex-col gap-4">
-                        {item.children.map((subItem) => (
-                          <li key={subItem.path}>
-                            <a
-                              href={subItem.path}
-                              onClick={(e) => handleClick(e, subItem.path)}
-                              className="py-2 text-white hover:text-primary-color"
-                            >
-                              {t(subItem.label)}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
+                      <MegaMenu menu={item.megamenu} />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -75,6 +80,20 @@ const DesktopNavigation = ({
       </ul>
     </nav>
   );
+};
+
+DesktopNavigation.propTypes = {
+  navItems: PropTypes.arrayOf(
+    PropTypes.shape({
+      label: PropTypes.string.isRequired,
+      path: PropTypes.string.isRequired,
+      visible: PropTypes.bool,
+      external: PropTypes.bool,
+      megamenu: PropTypes.string,
+    })
+  ).isRequired,
+  showSubMenu: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]),
+  setShowSubMenu: PropTypes.func.isRequired,
 };
 
 export default DesktopNavigation;

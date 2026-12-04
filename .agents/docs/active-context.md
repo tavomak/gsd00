@@ -1,8 +1,10 @@
 # Active Context
 
-**Updated**: 2026-11-26
+**Updated**: 2026-12-04
 
 ## Status
+**Recently Completed (2026-12-04)**: CREATIVE VENTURES megamenu + `/creative-ventures`; 83s landings `/cansed` and `/cassetica`, see `.agents/specs/creative-ventures.md`
+**Recently Completed (2026-12-04)**: ORIGINALS is a category — desktop megamenu + `/originals` page on both sites, see `.agents/specs/originals.md`
 **In Progress (2026-11-26)**: 83s documentary landing `/en-todas-las-canchas` — see `.agents/specs/documental-argentina.md` (pending Vimeo IDs + final assets)
 **In Progress**: Multi-domain (gsd00 + 83s) wired end-to-end; 83s favicon assets still pending drop-in
 **Recently Completed**:
