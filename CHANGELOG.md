@@ -1,3 +1,10 @@
+# [1.8.0](https://github.com/tavomak/gsd00/compare/v1.7.0...v1.8.0) (2026-12-07)
+
+
+### Features
+
+* add trailer, PX3 award and copy fixes to documentary landing ([58501b8](https://github.com/tavomak/gsd00/commit/58501b8a7a7cfa67757b36577499aa08f464c90e))
+
 # [1.7.0](https://github.com/tavomak/gsd00/compare/v1.6.0...v1.7.0) (2026-12-04)
 
 
