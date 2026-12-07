@@ -38,9 +38,11 @@ const serif = Playfair_Display({
 
 // ponytail: Vimeo IDs live here until the content moves to Hygraph; empty = button shows "coming soon"
 const VIDEOS = {
-  documentary: '',
+  documentary: '1253280058', // trailer
   sponsor: '',
 };
+
+const AWARD_URL = 'https://px3.fr/winners/single-winner/';
 
 // Same order as sponsors.items in locales/*/documental.json
 // Heights balance optical size: the round crest needs more height than the wide sign.
@@ -129,7 +131,7 @@ const VideoDialog = ({ videoId, onClose, closeLabel }) => {
       >
         {closeLabel} ✕
       </button>
-      {videoId && <VideoIframe videoId={videoId} controls />}
+      {videoId && <VideoIframe videoId={videoId} controls autoplay />}
     </dialog>
   );
 };
@@ -311,7 +313,6 @@ const Documentary = () => {
             >
               <FaPlay className="w-3 h-3" />
               {t('hero.cta')}
-              <span className="font-medium">({t('hero.duration')})</span>
             </button>
           </FadeIn>
         </div>
@@ -467,6 +468,21 @@ const Documentary = () => {
           </div>
           <div className="md:pl-8 md:border-l border-doc-navy/40">
             <p>{t('filial.body')}</p>
+            <a
+              href={AWARD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block mx-auto mt-8 transition rounded-full w-36 md:w-28 hover:scale-105"
+            >
+              <Image
+                src="/documental/premio-px3-2026.png"
+                alt={t('filial.award_alt')}
+                width={510}
+                height={505}
+                sizes="(min-width: 768px) 112px, 144px"
+                className="w-full h-auto"
+              />
+            </a>
           </div>
         </FadeIn>
       </section>
