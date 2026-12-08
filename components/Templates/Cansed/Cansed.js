@@ -14,8 +14,8 @@ const NAV = [
 
 const H2 =
   'my-3 font-black leading-none whitespace-pre-line tracking-[-.045em]';
-const BIG_H2 = `${H2} text-[clamp(36px,4.7vw,72px)]`;
-const TEXT = 'mt-5 max-w-[560px] text-[clamp(15px,1.4vw,20px)] leading-[1.45]';
+const BIG_H2 = `${H2} text-2xl md:text-4xl`;
+const TEXT = 'mt-5 max-w-[560px] text-base md:text-lg leading-[1.45]';
 const LABEL = 'text-xs font-bold uppercase tracking-[3px]';
 
 const Cansed = () => {
@@ -62,10 +62,10 @@ const Cansed = () => {
 
         <section
           id="inicio"
-          className="grid items-center gap-4 px-[6%] py-8 md:grid-cols-[58fr_42fr] md:px-[8%] md:min-h-[440px]"
+          className="grid items-center gap-4 px-[6%] py-8 md:py-0 md:grid-cols-[58fr_42fr] md:px-[8%] md:min-h-[440px]"
         >
           <div>
-            <h2 className="font-black whitespace-pre-line mb-9 leading-[.93] tracking-[-.055em] text-[clamp(40px,10vw,70px)] md:text-[clamp(38px,7.3vw,110px)]">
+            <h2 className="font-black whitespace-pre-line mb-9 leading-[.93] tracking-[-.055em] text-3xl md:text-5xl">
               {t('hero.title')}
             </h2>
             <p className="text-base font-bold tracking-[3px]">
@@ -74,12 +74,13 @@ const Cansed = () => {
             <p className={TEXT}>{t('hero.body')}</p>
           </div>
           <Image
-            src="/cansed/can.png"
+            src="/cansed/can-open.jpg"
             alt={t('hero.image_alt')}
-            width={375}
-            height={379}
+            width={1000}
+            height={1000}
+            sizes="(min-width: 768px) 36vw, 360px"
             priority
-            className="w-full h-auto max-w-[360px] justify-self-center mix-blend-multiply md:max-w-none"
+            className="w-full h-auto max-w-[360px] justify-self-center mix-blend-multiply md:max-w-none [mask-image:linear-gradient(to_right,transparent,black_18%,black_82%,transparent)]"
           />
         </section>
 
@@ -125,7 +126,7 @@ const Cansed = () => {
           >
             <div>
               <p className={LABEL}>{t('nav.products')}</p>
-              <h2 className={`${H2} text-[clamp(30px,3.5vw,56px)]`}>
+              <h2 className={`${H2} text-2xl md:text-4xl`}>
                 {t('products.title')}
               </h2>
               <p className="mt-4 text-xs font-bold leading-[1.6] tracking-[2px] whitespace-pre-line">
@@ -133,11 +134,12 @@ const Cansed = () => {
               </p>
             </div>
             <Image
-              src="/cansed/cans.png"
+              src="/cansed/cans-flavors.jpg"
               alt={t('products.image_alt')}
-              width={684}
-              height={275}
-              className="w-full h-auto mix-blend-multiply"
+              width={1000}
+              height={1000}
+              sizes="(min-width: 768px) 640px, 100vw"
+              className="w-full h-auto max-w-[640px] justify-self-center"
             />
           </section>
         </FadeIn>
@@ -148,10 +150,11 @@ const Cansed = () => {
             className="grid items-center border-t border-white md:grid-cols-[57%_43%]"
           >
             <Image
-              src="/cansed/mobile-bar.jpg"
+              src="/cansed/truck.jpg"
               alt={t('experiences.image_alt')}
-              width={585}
-              height={246}
+              width={1483}
+              height={1061}
+              sizes="(min-width: 768px) 57vw, 100vw"
               className="w-full h-auto"
             />
             <div className="px-[6%] py-6 md:px-[10%] md:py-10">

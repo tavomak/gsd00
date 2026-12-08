@@ -32,14 +32,14 @@ const Manifesto = ({ id, title, body }) => (
     id={id}
     className="grid gap-4 py-6 md:py-8 md:gap-6 md:grid-cols-[1fr_1.4fr]"
   >
-    <h2 className="font-bold leading-[.95] whitespace-pre-line tracking-[-.055em] text-[clamp(24px,4vw,55px)]">
+    <h2 className="font-bold leading-[.95] whitespace-pre-line tracking-[-.055em] text-2xl md:text-4xl">
       {title}
     </h2>
     <div>
       {body.map((paragraph) => (
         <p
           key={paragraph}
-          className="mb-3 leading-[1.13] tracking-[-.035em] text-[clamp(18px,2.4vw,32px)]"
+          className="mb-3 leading-[1.13] tracking-[-.035em] text-lg md:text-2xl"
         >
           {paragraph}
         </p>
@@ -90,14 +90,14 @@ const Cassetica = () => {
 
         <section className="grid items-end gap-4 mb-4 md:gap-6 md:mb-[22px] md:grid-cols-2">
           <div>
-            <h2 className="font-black whitespace-pre-line leading-[.86] tracking-[-.075em] text-[clamp(42px,8.5vw,124px)]">
+            <h2 className="font-black whitespace-pre-line leading-[.86] tracking-[-.075em] text-3xl md:text-5xl">
               {t('hero.title')}
             </h2>
-            <p className="mt-3 font-extrabold tracking-[-.045em] text-[clamp(20px,3.2vw,46px)]">
+            <p className="mt-3 font-extrabold tracking-[-.045em] text-lg md:text-2xl">
               {t('hero.credit')}
             </p>
           </div>
-          <p className="max-w-[480px] leading-[1.15] tracking-[-.035em] text-[clamp(16px,2vw,26px)]">
+          <p className="max-w-[480px] leading-[1.15] tracking-[-.035em] text-base md:text-lg">
             {t('hero.body')}
           </p>
         </section>
@@ -115,7 +115,7 @@ const Cassetica = () => {
         </FadeIn>
 
         <FadeIn>
-          <div className="flex items-center justify-between p-3 font-extrabold tracking-[-.03em] bg-[#f6c6a0] text-[clamp(13px,2vw,24px)] md:px-5 md:py-4">
+          <div className="flex items-center justify-between p-3 font-extrabold tracking-[-.03em] bg-[#f6c6a0] text-sm md:text-lg md:px-5 md:py-4">
             <span>OLD TAPES.</span>
             <span>NEW RECORDS.</span>
           </div>
@@ -136,7 +136,7 @@ const Cassetica = () => {
           />
         </FadeIn>
 
-        <footer className="px-3 py-5 mt-2 font-black text-white leading-[.9] tracking-[-.075em] bg-[#111] text-[clamp(38px,9vw,126px)] md:px-5 md:py-6">
+        <footer className="px-3 py-5 mt-2 font-black text-white leading-[.9] tracking-[-.075em] bg-[#111] text-3xl md:text-5xl md:px-5 md:py-6">
           MUSIC × MUSIC.
         </footer>
       </div>
