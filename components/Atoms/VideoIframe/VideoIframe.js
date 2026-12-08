@@ -7,7 +7,7 @@ const VideoIframe = ({
   muted = false,
   captions = false,
 }) => (
-  <div className="relative object-contain w-full h-full overflow-hidden aspect-video">
+  <div className="relative w-full overflow-hidden aspect-video">
     <iframe
       title="vimeo-player"
       src={`https://player.vimeo.com/video/${videoId}?${controls ? `autoplay=${autoplay ? 1 : 0}&loop=1&badge=1&autopause=1&texttrack=en` : 'autoplay=1&loop=1&autopause=0&background=1&controls=0'} ${muted ? '&muted=1' : '&muted=0'} ${captions ? '&captions=1' : '&captions=0'}`}

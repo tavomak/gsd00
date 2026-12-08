@@ -1,3 +1,17 @@
+## [1.8.2](https://github.com/tavomak/gsd00/compare/v1.8.1...v1.8.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* text and video modal ([19a8757](https://github.com/tavomak/gsd00/commit/19a875778c3a20bcf7a9f750c9e6d7c1a1372732))
+
+## [1.8.1](https://github.com/tavomak/gsd00/compare/v1.8.0...v1.8.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* lucas price ([34d9b9b](https://github.com/tavomak/gsd00/commit/34d9b9be65085bcf4bd1d17e804123a7acbde4d4))
+
 # [1.8.0](https://github.com/tavomak/gsd00/compare/v1.7.0...v1.8.0) (2026-12-07)
 
 

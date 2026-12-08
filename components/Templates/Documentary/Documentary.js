@@ -392,13 +392,33 @@ const Documentary = () => {
           <p className="max-w-md md:pl-6 md:border-l border-white/30 md:text-lg">
             {t('photos.body')}
           </p>
+          <a
+            href={AWARD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 self-center md:ml-auto transition rounded-full w-36 md:w-28 hover:scale-105"
+          >
+            <Image
+              src="/documental/premio-px3-2026.png"
+              alt={t('photos.award_alt')}
+              width={510}
+              height={505}
+              sizes="(min-width: 768px) 112px, 144px"
+              className="w-full h-auto"
+            />
+          </a>
           <Link
             href={`${BASE}/galeria`}
-            className="flex items-center gap-3 text-sm font-bold tracking-[0.2em] uppercase md:ml-auto font-doc-display hover:text-doc-sky"
+            className="flex items-center gap-3 text-sm font-bold tracking-[0.2em] uppercase md:ml-6 font-doc-display hover:text-doc-sky"
           >
             <span className="border-b border-current">{t('photos.cta')}</span>
             <HiArrowLongRight className="w-6 h-6" />
           </Link>
+        </FadeIn>
+        <FadeIn className="gap-10 mb-8 space-y-4 text-doc-cream/80 md:columns-2">
+          {t('photos.story', {}, { returnObjects: true }).map((par) => (
+            <p key={par}>{par}</p>
+          ))}
         </FadeIn>
         <FadeIn className="grid grid-cols-2 gap-3 md:grid-cols-[1.3fr_1fr_1fr_0.65fr] md:grid-rows-2 md:h-[540px]">
           <button
@@ -468,21 +488,6 @@ const Documentary = () => {
           </div>
           <div className="md:pl-8 md:border-l border-doc-navy/40">
             <p>{t('filial.body')}</p>
-            <a
-              href={AWARD_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block mx-auto mt-8 transition rounded-full w-36 md:w-28 hover:scale-105"
-            >
-              <Image
-                src="/documental/premio-px3-2026.png"
-                alt={t('filial.award_alt')}
-                width={510}
-                height={505}
-                sizes="(min-width: 768px) 112px, 144px"
-                className="w-full h-auto"
-              />
-            </a>
           </div>
         </FadeIn>
       </section>
@@ -517,6 +522,29 @@ const Documentary = () => {
             </article>
           </FadeIn>
         ))}
+      </section>
+
+      {/* Música original */}
+      <section
+        id="musica"
+        className="px-4 py-12 text-center scroll-mt-16 md:px-8 md:py-16 bg-doc-cream text-doc-navy"
+      >
+        <FadeIn>
+          <Label className="font-bold">{t('music.label')}</Label>
+          <ul className="max-w-xl mx-auto mt-6 divide-y divide-doc-navy/60">
+            {t('music.artists', {}, { returnObjects: true }).map((artist) => (
+              <li
+                key={artist}
+                className="py-4 text-4xl italic font-extrabold leading-none uppercase font-doc-display md:text-6xl"
+              >
+                {artist}
+              </li>
+            ))}
+          </ul>
+          <p className="max-w-2xl mx-auto mt-6 text-lg italic text-balance font-doc-serif md:text-xl">
+            {t('music.thanks')}
+          </p>
+        </FadeIn>
       </section>
 
       {/* Marcas */}
