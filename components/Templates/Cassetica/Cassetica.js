@@ -10,6 +10,8 @@ const NAV = [
   ['partnerships', '#partnerships'],
 ];
 
+const LABEL = { width: 1858, height: 333 };
+
 const Photo = ({ name, alt, priority = false }) => (
   <Image
     src={`/cassetica/${name}.jpg`}
@@ -129,10 +131,27 @@ const Cassetica = () => {
         </FadeIn>
 
         <FadeIn>
+          <figure className="mt-1.5 md:mt-2">
+            <Photo name="cassettes" alt={t('photos.cassettes_alt')} />
+          </figure>
+        </FadeIn>
+
+        <FadeIn>
           <Manifesto
             id="partnerships"
             title={t('partnerships.title')}
             body={list('partnerships.body')}
+          />
+        </FadeIn>
+
+        <FadeIn>
+          <Image
+            src="/cassetica/vinyl-credit-label.jpg"
+            alt={t('photos.label_alt')}
+            width={LABEL.width}
+            height={LABEL.height}
+            sizes="(min-width: 896px) 896px, 100vw"
+            className="w-full h-auto max-w-4xl mx-auto my-4 md:my-8"
           />
         </FadeIn>
 
