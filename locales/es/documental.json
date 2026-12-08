@@ -41,6 +41,12 @@
     "label": "Ensayo fotográfico de",
     "name": "Lucas Urenda",
     "body": "Una exposición fotográfica sobre la comunidad, sus encuentros, sus protagonistas y la pasión que los une lejos de casa.",
+    "story": [
+      "Como fotógrafa fija y asistente de dirección, me integré por completo en los espacios de reunión, donde se conversa y se toman decisiones. Lo hice para escuchar el relato que hay detrás de cada encuentro y comprender qué los mueve a sostener la argentinidad desde cualquier lugar, a diferencia de lo que ocurre en otros países, donde ese sentido de pertenencia se va perdiendo según el lugar de destino.",
+      "Capturar la pasión con la que ellos se comunican cuando juega la selección me permitió empezar a entender ese relato y a narrarlo a través de fotografías. Detrás del espectáculo están las raíces, el orgullo de pertenecer a un grupo, a un pueblo y a un país con una cultura muy marcada. A pesar de cruzar océanos y llegar a un lugar lejano, en otro continente, la identidad argentina sigue plenamente vigente y se siente.",
+      "A partir de esa comprensión, dirigí mi mirada hacia lo cultural más que hacia lo deportivo. Me concentré en los signos que permitían entender que se estaba dentro de un colectivo definido por la pasión y el orgullo por la identidad de Argentina: la comida, el fernet, los cantos, la música y la banda. Era como estar en una cancha viendo un clásico.",
+      "Desde ese lugar, asistí al director y construí el relato de las fotografías que fueron premiadas en París, Francia, y que además han recibido otras nominaciones."
+    ],
     "cta": "Explorar galería",
     "award_alt": "Premio PX3 2026, mención honorífica del Prix de la Photographie Paris",
     "portrait_alt": "Retrato del fotógrafo Lucas Urenda",
@@ -78,6 +84,11 @@
       "image_alt": "El equipo de 12NA en su taller, rodeado de prendas"
     }
   ],
+  "music": {
+    "label": "Música original del proyecto",
+    "artists": ["Ariel Prat", "Los Restauro", "Nico y Cecilia"],
+    "thanks": "Gracias por su música, por sumar su arte y su mirada, y por ser parte de En todas las canchas somos Argentina."
+  },
   "sponsors": {
     "label": "Marcas que",
     "title": "Fueron parte",

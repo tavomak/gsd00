@@ -41,6 +41,12 @@
     "label": "Photo essay by",
     "name": "Lucas Urenda",
     "body": "A photographic exhibition about the community, its gatherings, its people and the passion that unites them far from home.",
+    "story": [
+      "As stills photographer and assistant director, I immersed myself completely in the gathering places, where people talk and decisions are made. I did it to hear the story behind each meeting and to understand what drives them to keep their Argentine identity alive wherever they are, unlike what happens with other countries, where that sense of belonging fades depending on the destination.",
+      "Capturing the passion with which they communicate when the national team plays allowed me to start understanding that story and to tell it through photographs. Behind the spectacle are the roots, the pride of belonging to a group, to a people and to a country with a very distinct culture. Despite crossing oceans and arriving somewhere far away, on another continent, Argentine identity remains fully alive and you can feel it.",
+      "From that understanding, I turned my gaze towards culture rather than sport. I focused on the signs that showed you were inside a collective defined by passion and pride in Argentine identity: the food, the fernet, the chants, the music and the band. It was like being in a stadium watching a derby.",
+      "From that place, I assisted the director and built the story of the photographs that were awarded in Paris, France, and have also received other nominations."
+    ],
     "cta": "Explore gallery",
     "award_alt": "PX3 2026 Honorable Mention, Prix de la Photographie Paris",
     "portrait_alt": "Portrait of photographer Lucas Urenda",
@@ -78,6 +84,11 @@
       "image_alt": "The 12NA team in their workshop, surrounded by garments"
     }
   ],
+  "music": {
+    "label": "The project's original music",
+    "artists": ["Ariel Prat", "Los Restauro", "Nico y Cecilia"],
+    "thanks": "Thank you for your music, for adding your art and your perspective, and for being part of En todas las canchas somos Argentina."
+  },
   "sponsors": {
     "label": "Brands that",
     "title": "Were part of it",
