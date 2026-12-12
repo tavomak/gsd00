@@ -33,5 +33,35 @@
       "Colaboramos con las mejores disquerías independientes de todo el mundo para que puedas acceder a tus Vinyl Credits y descubrir, elegir y disfrutar la música que más te gusta.",
       "Queremos que la música nunca deje de sonar, estés donde estés."
     ]
+  },
+  "register": {
+    "title": "Tu crédito te espera.",
+    "intro": "Regístrate, confirma tu email y recibe tu código de descuento para vinilos.",
+    "name": "Nombre",
+    "name_error": "Escribe tu nombre.",
+    "email": "Email",
+    "email_error": "Revisa tu email.",
+    "phone": "Teléfono",
+    "phone_error": "Revisa tu teléfono.",
+    "privacy": "He leído y acepto la",
+    "privacy_link": "política de privacidad",
+    "privacy_error": "Debes aceptar la política de privacidad.",
+    "marketing": "Quiero recibir novedades de CASSÉTICA (opcional).",
+    "submit": "Recibir mi código",
+    "error": "No pudimos completar el registro. Revisa los datos e inténtalo de nuevo.",
+    "sent_title": "Revisa tu correo.",
+    "sent_text": "Te enviamos un enlace para confirmar tu email. Al abrirlo verás tu código de descuento.",
+    "see_landing": "Ver CASSÉTICA"
+  },
+  "code": {
+    "copy": "Copiar código",
+    "copied": "¡Copiado!",
+    "soldout": "Email confirmado, pero los códigos de esta edición se agotaron. Te avisaremos si hay nuevos.",
+    "invalid": "El enlace no es válido o caducó. Vuelve a escanear el QR para recibir uno nuevo.",
+    "error": "Algo salió mal. Inténtalo de nuevo en unos minutos."
+  },
+  "toast": {
+    "title": "Tu código CASSÉTICA · {{value}}",
+    "hint": "Preséntalo en una disquería participante. También te lo enviamos por email con un QR."
   }
 }

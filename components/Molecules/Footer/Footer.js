@@ -52,6 +52,12 @@ const Footer = ({ noPreFooter, noContact }) => {
             <p className="max-w-3xl mx-auto text-xs text-white normal-case">
               {t('footer_rights', { year: new Date().getFullYear() })}
             </p>
+            <Link
+              href="/privacidad"
+              className="inline-block mt-2 text-xs normal-case underline"
+            >
+              {t('terms_conditions')}
+            </Link>
           </div>
         </div>
       </section>

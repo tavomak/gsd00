@@ -47,7 +47,7 @@
   "contact_form_submit": "Send",
   "footer_copyright": "All rights reserved",
   "footer_rights": "© {{year}} 83S Content. All rights reserved. All original content is protected under applicable copyright laws.",
-  "terms_conditions": "Terms & Conditions",
+  "terms_conditions": "Privacy policy",
   "footer_locations": {
     "chile": "Chile",
     "poland": "Poland",
@@ -58,5 +58,12 @@
   },
   "seo": {
     "default_description": "Free Style Branded Content is a concept that redefines audiovisual creation by combining design, narrative and mobile technology into a single creative flow. "
+  },
+  "cookies": {
+    "title": "Cookies",
+    "text": "We use analytics cookies (Google Analytics) to understand how the site is used. They are only set if you accept them.",
+    "more": "Privacy policy",
+    "accept": "Accept",
+    "reject": "Reject"
   }
 }

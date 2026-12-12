@@ -3,6 +3,8 @@ import useTranslation from 'next-translate/useTranslation';
 import PropTypes from 'prop-types';
 import Layout from '@/components/Templates/Layout';
 import FadeIn from '@/components/Atoms/FadeIn';
+import CasseticaRegister from '@/components/Molecules/CasseticaRegister';
+import CasseticaCodeToast from '@/components/Molecules/CasseticaCodeToast';
 
 const NAV = [
   ['concept', '#concepto'],
@@ -56,7 +58,7 @@ Manifesto.propTypes = {
   body: PropTypes.arrayOf(PropTypes.string).isRequired,
 };
 
-const Cassetica = () => {
+const Cassetica = ({ gated = false }) => {
   const { t } = useTranslation('cassetica');
   const list = (key) => t(key, {}, { returnObjects: true });
 
@@ -67,8 +69,11 @@ const Cassetica = () => {
       image="/cassetica/front.jpg"
       imageWidth={1536}
       imageHeight={1024}
+      noindex={gated}
       className="bg-white text-[#101010] font-[Arial,Helvetica,sans-serif]"
     >
+      {gated && <CasseticaRegister />}
+      <CasseticaCodeToast />
       <div className="w-full max-w-[1440px] mx-auto p-[clamp(16px,3vw,44px)]">
         {/* Not a <header>: the 83s global header styles would paint it black. */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-5 md:mb-6">
@@ -161,6 +166,10 @@ const Cassetica = () => {
       </div>
     </Layout>
   );
+};
+
+Cassetica.propTypes = {
+  gated: PropTypes.bool,
 };
 
 export default Cassetica;

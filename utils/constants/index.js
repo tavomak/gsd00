@@ -198,3 +198,6 @@ export const galleryImages = [
   { id: 63, src: '/assets/image_63.jpg', alt: 'Image 63', position: 'center' },
   { id: 64, src: '/assets/image_64.jpg', alt: 'Image 64', position: 'center' },
 ];
+
+// Browser key holding the visitor's cookie choice ('granted' | 'denied').
+export const CONSENT_KEY = 'gsd-consent';

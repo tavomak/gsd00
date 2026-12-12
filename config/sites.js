@@ -23,7 +23,7 @@ export const sites = {
       'nav_contact_title',
     ],
     instagram: 'https://www.instagram.com/gsd00/',
-    extraPaths: ['/cansed', '/cassetica'],
+    extraPaths: ['/cansed', '/cassetica', '/privacidad'],
     icons: {
       base: '/favicons/gsd00',
       manifest: '/favicons/gsd00/manifest.json',
@@ -63,6 +63,7 @@ export const sites = {
       '/en-todas-las-canchas/galeria',
       '/cansed',
       '/cassetica',
+      '/privacidad',
     ],
     icons: {
       base: '/favicons/83s',

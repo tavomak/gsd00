@@ -17,6 +17,8 @@ const MIGRATED = new Set([
   '/creative-ventures',
   '/cansed',
   '/cassetica',
+  '/privacidad',
+  '/admin',
   '/projects',
   '/en-todas-las-canchas',
 ]);

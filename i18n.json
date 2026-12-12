@@ -5,6 +5,9 @@
     "*": ["common"],
     "/[site]/cansed": ["cansed"],
     "/[site]/cassetica": ["cassetica"],
+    "/[site]/cassetica/qr": ["cassetica"],
+    "/[site]/admin": ["admin"],
+    "/[site]/privacidad": ["privacidad"],
     "/[site]/en-todas-las-canchas": ["documental"],
     "/[site]/en-todas-las-canchas/galeria": ["documental"]
   }
