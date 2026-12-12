@@ -18,6 +18,10 @@ export function signToken(
   return `${data}.${hmac(data, secret)}`;
 }
 
+// Keyed hash for one-time codes stored in the DB (never stored in clear).
+export const digest = (data, secret = process.env.CASSETICA_SECRET) =>
+  hmac(data, secret);
+
 export function verifyToken(token, secret = process.env.CASSETICA_SECRET) {
   if (!secret || typeof token !== 'string') return null;
   const [data, sig] = token.split('.');

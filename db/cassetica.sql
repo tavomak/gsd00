@@ -52,3 +52,11 @@ create table if not exists changes (
   new_value text
 );
 create index if not exists changes_user_id_idx on changes (user_id);
+
+-- Admin login one-time codes (hashed). One pending code per email; max 5 attempts.
+create table if not exists admin_codes (
+  email text primary key,
+  code_hash text not null,
+  expires_at timestamptz not null,
+  attempts int not null default 0
+);

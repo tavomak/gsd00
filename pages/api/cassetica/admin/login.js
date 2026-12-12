@@ -1,61 +1,80 @@
+import { randomInt, timingSafeEqual } from 'node:crypto';
 import sql from '@/utils/cassetica/db';
-import { signToken, verifyToken } from '@/utils/cassetica/token';
-import { sendAdminLink } from '@/utils/cassetica/email';
-import { localePrefix, siteOrigin } from '@/utils/cassetica/helpers';
+import { digest, signToken } from '@/utils/cassetica/token';
+import { sendAdminCode } from '@/utils/cassetica/email';
+import { CODE_RE, localePrefix } from '@/utils/cassetica/helpers';
 import { SESSION_TTL, sessionCookie } from '@/utils/cassetica/session';
 
-const LINK_TTL = 15 * 60;
-const panel = (locale, query = '') => `${localePrefix(locale)}/admin${query}`;
+const CODE_TTL_MIN = 10;
+const MAX_ATTEMPTS = 5;
 
-// POST {email}: email a login link (only to emails in `admins`; same response either way).
-// GET ?token=: exchange the link for a session cookie. GET ?logout=1: clear it.
+const hashCode = (email, code) => digest(`${email}:${code}`);
+
+// POST {email}: email a 6-digit code (only to emails in `admins`; same response either way).
+// POST {action: 'verify', email, code, q?}: check it, set the session cookie and return where
+// to go (back to a scanned code when q is set). GET ?logout=1: clear the session.
 export default async function handler(req, res) {
-  if (req.method === 'POST') {
-    const email = String(req.body?.email || '')
-      .trim()
-      .toLowerCase();
-    const locale = req.body?.locale === 'en' ? 'en' : 'es';
-    // A scanned code (/admin?q=CODE) survives the login round trip.
-    const q = /^[A-Z0-9-]{4,20}$/.test(req.body?.q || '')
-      ? req.body.q
-      : undefined;
+  if (req.method === 'GET' && req.query.logout) {
+    res.setHeader('Set-Cookie', sessionCookie('', 0));
+    return res.redirect(303, `${localePrefix(req.query.l)}/admin`);
+  }
+  if (req.method !== 'POST') return res.status(405).end();
+
+  const body = req.body || {};
+  const email = String(body.email || '')
+    .trim()
+    .toLowerCase();
+  const locale = body.locale === 'en' ? 'en' : 'es';
+
+  if (body.action !== 'verify') {
     const [admin] = email
       ? await sql`select email from admins where email = ${email}`
       : [];
     if (admin) {
-      const token = signToken({ a: email, k: 'login', l: locale, q }, LINK_TTL);
-      await sendAdminLink(
-        email,
-        `${siteOrigin(req)}/api/cassetica/admin/login?token=${token}`,
-        locale
-      );
+      const code = String(randomInt(0, 1000000)).padStart(6, '0');
+      // A new request replaces any pending code (and resets its attempts).
+      await sql`
+        insert into admin_codes (email, code_hash, expires_at, attempts)
+        values (${email}, ${hashCode(email, code)},
+                now() + ${`${CODE_TTL_MIN} minutes`}::interval, 0)
+        on conflict (email) do update set code_hash = excluded.code_hash,
+          expires_at = excluded.expires_at, attempts = 0`;
+      await sendAdminCode(email, code, locale);
     }
     return res.status(200).json({ ok: true });
   }
 
-  if (req.method === 'GET') {
-    if (req.query.logout) {
-      res.setHeader('Set-Cookie', sessionCookie('', 0));
-      return res.redirect(303, panel(req.query.l));
-    }
-    const payload = verifyToken(req.query.token);
-    const [admin] =
-      payload?.k === 'login'
-        ? await sql`select email from admins where email = ${payload.a}`
-        : [];
-    if (!admin) return res.redirect(303, panel(payload?.l, '?error=link'));
-    res.setHeader(
-      'Set-Cookie',
-      sessionCookie(
-        signToken({ a: admin.email, k: 'session' }, SESSION_TTL),
-        SESSION_TTL
-      )
-    );
-    return res.redirect(
-      303,
-      panel(payload.l, payload.q ? `?q=${encodeURIComponent(payload.q)}` : '')
-    );
-  }
+  // Count the attempt before checking, so guesses are capped even when concurrent.
+  const code = String(body.code || '').replace(/\D/g, '');
+  const [row] = await sql`
+    update admin_codes set attempts = attempts + 1
+    where email = ${email} returning code_hash, expires_at, attempts`;
+  if (
+    !row ||
+    row.attempts > MAX_ATTEMPTS ||
+    new Date(row.expires_at) < new Date()
+  )
+    return res.status(401).json({ error: 'code_expired' });
+  const expected = Buffer.from(row.code_hash);
+  const given = Buffer.from(hashCode(email, code));
+  if (given.length !== expected.length || !timingSafeEqual(given, expected))
+    return res.status(401).json({ error: 'code_invalid' });
 
-  return res.status(405).end();
+  // Valid: single use, and the email must still be an admin.
+  await sql`delete from admin_codes where email = ${email}`;
+  const [admin] = await sql`select email from admins where email = ${email}`;
+  if (!admin) return res.status(401).json({ error: 'code_expired' });
+  res.setHeader(
+    'Set-Cookie',
+    sessionCookie(
+      signToken({ a: email, k: 'session' }, SESSION_TTL),
+      SESSION_TTL
+    )
+  );
+  const q = CODE_RE.test(body.q || '')
+    ? `?q=${encodeURIComponent(body.q)}`
+    : '';
+  return res
+    .status(200)
+    .json({ ok: true, redirect: `${localePrefix(locale)}/admin${q}` });
 }

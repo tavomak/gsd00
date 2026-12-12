@@ -1,5 +1,8 @@
 import { siteFromHost, getSiteConfig } from '@/config/sites';
 
+// Shape of a discount code (CASS-XXXXXX, PRUEBA-01…), for anything taken from a URL/body.
+export const CODE_RE = /^[A-Z0-9-]{4,20}$/;
+
 // discount_unit is '%' or an ISO currency code (open question in the spec).
 export function formatDiscount(value, unit, locale = 'es') {
   const amount = Number(value);

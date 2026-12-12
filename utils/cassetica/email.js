@@ -95,19 +95,19 @@ export function sendCode(to, code, value, locale, origin) {
   );
 }
 
-export function sendAdminLink(to, url, locale) {
+export function sendAdminCode(to, code, locale) {
   const es = locale !== 'en';
   const subject = es
-    ? 'Acceso al panel 83s · GSD00'
-    : 'Your 83s · GSD00 panel access';
+    ? `Tu código de acceso al panel: ${code}`
+    : `Your panel access code: ${code}`;
   const text = es
-    ? 'Pulsa el enlace para entrar al panel (caduca en 15 minutos):'
-    : 'Click the link to open the admin panel (expires in 15 minutes):';
+    ? 'Escribe este código en el panel para entrar. Caduca en 10 minutos.'
+    : 'Enter this code in the panel to log in. It expires in 10 minutes.';
   return send(
     to,
     subject,
-    `${text}\n\n${url}`,
-    `<p>${text}</p><p><a href="${esc(url)}">${esc(url)}</a></p>`
+    `${code}\n\n${text}`,
+    `<p style="font-size:32px;font-weight:900;letter-spacing:6px">${esc(code)}</p><p>${esc(text)}</p>`
   );
 }
 

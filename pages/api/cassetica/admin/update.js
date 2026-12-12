@@ -167,6 +167,63 @@ async function regenerate(admin, code, res, origin) {
   return fail(res, 500, 'server');
 }
 
+// Pool management (super only). Only free codes (no owner) can be edited or deleted, so nobody's
+// benefit changes after they received it. unit: '%' (≤ 100) or an ISO currency code.
+const parseValue = (body) => {
+  const value = Number(body.value);
+  const unit = String(body.unit || '').toUpperCase();
+  const okUnit = unit === '%' || /^[A-Z]{3}$/.test(unit);
+  if (!okUnit || !(value > 0) || (unit === '%' && value > 100)) return null;
+  return { value, unit };
+};
+
+async function createCodes(admin, body, res) {
+  const v = parseValue(body);
+  const count = Number(body.count);
+  if (!v || !Number.isInteger(count) || count < 1 || count > 500)
+    return fail(res, 422, 'invalid');
+  let created = 0;
+  // Random strings: retry the rare collision with an existing code.
+  for (let tries = 0; created < count && tries < count * 3; tries += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    const [row] = await sql`
+      insert into codes (code, discount_value, discount_unit)
+      values (${newCodeString()}, ${v.value}, ${v.unit})
+      on conflict (code) do nothing returning code`;
+    if (row) created += 1;
+  }
+  await logChanges(admin.email, null, null, [
+    ['pool_created', null, `${created} × ${v.value} ${v.unit}`],
+  ]);
+  return res.status(200).json({ ok: true, created });
+}
+
+async function updateCode(admin, body, code, res) {
+  const v = parseValue(body);
+  if (!v) return fail(res, 422, 'invalid');
+  const [old] = await sql`select * from codes where code = ${code}`;
+  const [row] = await sql`
+    update codes set discount_value = ${v.value}, discount_unit = ${v.unit}
+    where code = ${code} and user_id is null returning code`;
+  if (!row) return fail(res, 409, 'not_free');
+  await logChanges(admin.email, null, code, [
+    [
+      'value',
+      `${Number(old.discount_value)} ${old.discount_unit}`,
+      `${v.value} ${v.unit}`,
+    ],
+  ]);
+  return res.status(200).json({ ok: true });
+}
+
+async function deleteCode(admin, code, res) {
+  const [row] =
+    await sql`delete from codes where code = ${code} and user_id is null returning code`;
+  if (!row) return fail(res, 409, 'not_free');
+  await logChanges(admin.email, null, code, [['code', code, null]]);
+  return res.status(200).json({ ok: true });
+}
+
 // GET ?userId= → change history. POST {action, ...} → edit. Super and store staff can edit.
 export default async function handler(req, res) {
   const admin = await getAdmin(req);
@@ -185,7 +242,16 @@ export default async function handler(req, res) {
     const code = String(body.code || '')
       .trim()
       .toUpperCase();
+    const POOL = ['create_codes', 'update_code', 'delete_code'];
+    if (POOL.includes(body.action) && admin.role !== 'super')
+      return fail(res, 403, 'forbidden');
     switch (body.action) {
+      case 'create_codes':
+        return await createCodes(admin, body, res);
+      case 'update_code':
+        return await updateCode(admin, body, code, res);
+      case 'delete_code':
+        return await deleteCode(admin, code, res);
       case 'redeem':
         return await redeem(admin, body, code, res);
       case 'save':

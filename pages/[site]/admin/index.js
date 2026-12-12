@@ -13,6 +13,7 @@ import Button from '@/components/Atoms/Button';
 import { Badge, CARD, FIELD } from '@/components/Atoms/AdminUi';
 import AdminDetailDialog from '@/components/Molecules/AdminDetailDialog';
 import AdminAccess from '@/components/Molecules/AdminAccess';
+import AdminCodes from '@/components/Molecules/AdminCodes';
 import useNotify from '@/hooks/useNotify';
 
 // Case- and accent-insensitive match on name, email and code (client-side: the pilot has ~50 rows).
@@ -46,7 +47,7 @@ async function loadPanel(admin, q) {
     : [];
   const stores = await sql`select id, name, city from stores order by name`;
   if (admin.role !== 'super')
-    return { stats, found, stores, rows: [], admins: [] };
+    return { stats, found, stores, rows: [], admins: [], pool: [] };
   const admins =
     await sql`select email, role, store_id from admins order by role = 'super' desc, email`;
 
@@ -58,7 +59,11 @@ async function loadPanel(admin, q) {
     left join codes c on c.user_id = u.id
     left join stores s on s.id = c.used_store_id
     order by u.created_at desc, u.id desc`;
-  return { stats, found, stores, rows, admins };
+  const pool = await sql`
+    select c.code, c.discount_value, c.discount_unit, c.used_at, u.name, u.email
+    from codes c left join users u on u.id = c.user_id
+    order by c.id`;
+  return { stats, found, stores, rows, admins, pool };
 }
 
 export async function getServerSideProps({ req, res, params, query }) {
@@ -131,27 +136,30 @@ const Login = ({ error, q }) => {
   const { t, lang } = useTranslation('admin');
   const router = useRouter();
   const [notification] = useNotify();
-  const [status, setStatus] = useState('idle'); // idle | sending | sent
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | verifying
   const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
 
-  // Errors from the login redirect (?error=link) or the server arrive as props: show once, clean the URL.
+  // Server errors arrive as a prop: show once, clean the URL.
   useEffect(() => {
     if (!error) return;
-    notification('error', t(error === 'link' ? 'link_error' : 'error_server'), {
-      toastId: `login-${error}`,
-    });
+    notification('error', t('error_server'), { toastId: `login-${error}` });
     router.replace('/admin', undefined, { shallow: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
 
-  const onSubmit = async (e) => {
-    e.preventDefault();
-    setStatus('sending');
-    const res = await fetch('/api/cassetica/admin/login', {
+  const post = (body) =>
+    fetch('/api/cassetica/admin/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, locale: lang, q }), // back to the scanned code after login
+      body: JSON.stringify({ email, locale: lang, ...body }),
     }).catch(() => null);
+
+  const sendCode = async (e) => {
+    e?.preventDefault();
+    setStatus('sending');
+    const res = await post({});
+    setCode('');
     if (res?.ok) {
       setStatus('sent');
       return;
@@ -160,12 +168,35 @@ const Login = ({ error, q }) => {
     notification('error', t('error_server'));
   };
 
+  const verify = async (e) => {
+    e.preventDefault();
+    setStatus('verifying');
+    // q: back to the scanned code after login.
+    const res = await post({ action: 'verify', code, q });
+    const data = res ? await res.json().catch(() => ({})) : {};
+    if (res?.ok) {
+      window.location.assign(data.redirect); // full load: the page reads the new session cookie
+      return;
+    }
+    setStatus('sent');
+    notification(
+      'error',
+      t(
+        ['code_invalid', 'code_expired'].includes(data.error)
+          ? `err_${data.error}`
+          : 'error_server'
+      )
+    );
+  };
+
+  const codeStep = status === 'sent' || status === 'verifying';
+
   return (
     <div className="flex flex-col items-center justify-center w-full min-h-screen px-6 py-12">
       <div className={`w-full max-w-sm text-center ${CARD}`}>
         <Brands className="justify-center mb-8" />
-        {status === 'sent' ? (
-          <div aria-live="polite">
+        {codeStep ? (
+          <form onSubmit={verify} aria-live="polite">
             <FaRegEnvelope
               aria-hidden="true"
               className="mx-auto mb-4 text-4xl text-primary-color"
@@ -176,16 +207,50 @@ const Login = ({ error, q }) => {
             <p className="mb-2 text-sm text-white/80">
               {t('link_sent', { email })}
             </p>
-            <p className="mb-8 text-xs text-white/50">{t('link_expires')}</p>
+            <p className="mb-6 text-xs text-white/50">{t('link_expires')}</p>
+            <label htmlFor="admin-code" className="block mb-4 text-left">
+              <span className="block mb-2 ml-5 text-xs font-bold uppercase text-primary-color">
+                {t('code_label')}
+              </span>
+              <input
+                id="admin-code"
+                required
+                autoComplete="one-time-code"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                className={`w-full text-center text-2xl tracking-[0.5em] ${FIELD}`}
+              />
+            </label>
             <Button
-              className="justify-center w-full btn btn-primary"
-              onClick={() => setStatus('idle')}
+              submit
+              loading={status === 'verifying'}
+              disabled={code.length !== 6}
+              className="justify-center w-full mb-3 btn btn-primary active"
             >
-              {t('use_other_email')}
+              {t('verify_button')}
             </Button>
-          </div>
+            <div className="flex justify-between gap-4 text-xs uppercase">
+              <button
+                type="button"
+                onClick={() => sendCode()}
+                className="underline hover:text-primary-color"
+              >
+                {t('resend_code')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatus('idle')}
+                className="underline hover:text-primary-color"
+              >
+                {t('use_other_email')}
+              </button>
+            </div>
+          </form>
         ) : (
-          <form onSubmit={onSubmit}>
+          <form onSubmit={sendCode}>
             <h2 className="mb-2 text-2xl font-bold uppercase">{t('title')}</h2>
             <p className="mb-6 text-sm text-white/70">{t('login_intro')}</p>
             <label htmlFor="admin-email" className="block mb-4 text-left">
@@ -431,7 +496,17 @@ const TABS = [
   { key: 'access', label: 'tab_access', superOnly: true },
 ];
 
-const Admin = ({ admin, error, stats, found, q, stores, rows, admins }) => {
+const Admin = ({
+  admin,
+  error,
+  stats,
+  found,
+  q,
+  stores,
+  rows,
+  admins,
+  pool,
+}) => {
   const { t, lang } = useTranslation('admin');
   const isSuper = admin?.role === 'super';
   const router = useRouter();
@@ -580,6 +655,9 @@ const Admin = ({ admin, error, stats, found, q, stores, rows, admins }) => {
               {isSuper && (
                 <Registrations rows={rows} query={query} onOpen={openRow} />
               )}
+              {isSuper && (
+                <AdminCodes codes={pool} query={query} matches={matches} />
+              )}
             </>
           )}
           <AdminDetailDialog
@@ -612,6 +690,7 @@ Admin.propTypes = {
   stores: PropTypes.arrayOf(PropTypes.shape({})),
   rows: PropTypes.arrayOf(PropTypes.shape({})),
   admins: PropTypes.arrayOf(PropTypes.shape({})),
+  pool: PropTypes.arrayOf(PropTypes.shape({})),
 };
 
 export default Admin;

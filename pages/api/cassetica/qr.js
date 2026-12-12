@@ -1,13 +1,11 @@
 import QRCode from 'qrcode';
-import { siteOrigin } from '@/utils/cassetica/helpers';
-
-const CODE = /^[A-Z0-9-]{4,20}$/;
+import { CODE_RE, siteOrigin } from '@/utils/cassetica/helpers';
 
 // GET ?c=CODE → PNG QR pointing to /admin?q=CODE, embedded in the code email. Store staff
 // scan it to open the redemption card. Only encodes our own admin URL, never arbitrary text.
 export default async function handler(req, res) {
   const code = String(req.query.c || '').toUpperCase();
-  if (!CODE.test(code)) return res.status(400).end();
+  if (!CODE_RE.test(code)) return res.status(400).end();
   const png = await QRCode.toBuffer(`${siteOrigin(req)}/admin?q=${code}`, {
     width: 480,
     margin: 2,
