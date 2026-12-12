@@ -65,7 +65,7 @@ const CasseticaCodeToast = () => {
     if (!result) return;
     const base = {
       toastId: 'cassetica-code',
-      position: 'bottom-center',
+      position: 'top-center', // the cookie banner lives at the bottom
       className:
         '!bg-[#f6c6a0] !text-[#101010] !font-[Arial,Helvetica,sans-serif] !rounded-none',
       closeOnClick: false,
