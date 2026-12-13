@@ -1,0 +1,82 @@
+{
+  "seo": {
+    "title": "Política de privacidad",
+    "description": "Cómo tratamos tus datos personales y qué cookies usamos."
+  },
+  "title": "Política de privacidad",
+  "updated": "Actualizada el 11 de diciembre de 2026",
+  "draft_notice": "Texto base pendiente de revisión legal.",
+  "sections": [
+    {
+      "title": "Responsable del tratamiento",
+      "list": [
+        "Titular: Gonzalo Saavedra Duval (83s Content / GSD00)",
+        "NIF: Y8794404T",
+        "Domicilio: Carrer de Mallorca 154, Barcelona, España",
+        "Contacto: gonzalo@83s.cl"
+      ]
+    },
+    {
+      "title": "Qué datos tratamos y para qué",
+      "body": [
+        "Formulario de contacto: tu nombre, tu email y el contenido de tu mensaje, con la única finalidad de responder a tu consulta.",
+        "CASSÉTICA: tu nombre, tu email y tu teléfono, para verificar tu email, asignarte un código de descuento, gestionar su canje en las disquerías participantes y, si lo aceptas, enviarte novedades de CASSÉTICA.",
+        "No elaboramos perfiles ni vendemos tus datos."
+      ]
+    },
+    {
+      "title": "Base legal",
+      "body": [
+        "Formulario de contacto y novedades de CASSÉTICA: tu consentimiento (art. 6.1.a del Reglamento General de Protección de Datos), que otorgas al marcar la casilla del formulario. Puedes retirarlo en cualquier momento.",
+        "Gestión del código de descuento: tu participación en la promoción de CASSÉTICA (art. 6.1.b RGPD)."
+      ]
+    },
+    {
+      "title": "Conservación",
+      "body": [
+        "Formulario de contacto: el tiempo necesario para atender tu consulta y, como máximo, 12 meses desde el último contacto.",
+        "CASSÉTICA: hasta que te des de baja o retires tu consentimiento. Los datos del canje de tu código se conservan mientras dure la promoción y, después, solo el tiempo que exija la ley."
+      ]
+    },
+    {
+      "title": "Destinatarios",
+      "body": [
+        "No cedemos tus datos a terceros salvo obligación legal. Las disquerías participantes solo acceden a los datos necesarios para validar tu código. Para operar el sitio trabajamos con proveedores que actúan como encargados del tratamiento:"
+      ],
+      "list": [
+        "Vercel Inc.: alojamiento del sitio.",
+        "Neon: base de datos de los registros de CASSÉTICA.",
+        "Resend: envío de emails (verificación, código y avisos internos) y gestión de la lista de contactos.",
+        "EmailJS: envío del formulario de contacto a nuestro buzón.",
+        "Cloudflare, Inc.: protección contra spam (Turnstile).",
+        "Google Ireland Limited: medición de visitas con Google Analytics, solo si aceptas las cookies de analítica.",
+        "Vimeo: reproducción de videos, configurada sin seguimiento (Do Not Track)."
+      ],
+      "after": [
+        "Algunos de estos proveedores pueden tratar datos fuera del Espacio Económico Europeo, con las garantías previstas en el RGPD (cláusulas contractuales tipo o EU-US Data Privacy Framework)."
+      ]
+    },
+    {
+      "title": "Tus derechos",
+      "body": [
+        "Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a gonzalo@83s.cl. Si consideras que no hemos atendido correctamente tu solicitud, puedes presentar una reclamación ante la Agencia Española de Protección de Datos (www.aepd.es) o ante la autoridad de control de tu país."
+      ]
+    },
+    {
+      "title": "Cookies",
+      "body": [
+        "Una cookie es un pequeño archivo que el sitio guarda en tu navegador. Usamos dos tipos:",
+        "Técnicas (siempre activas). Son necesarias para que el sitio funcione y no requieren consentimiento: guardamos en tu navegador tu elección sobre cookies (gsd-consent), Cloudflare puede usar cookies de seguridad para proteger los formularios contra spam (Turnstile) y el panel de administración de CASSÉTICA usa una cookie de sesión solo para su personal autorizado.",
+        "De analítica (solo si las aceptas). Usamos Google Analytics, a través de Google Tag Manager, para saber cuántas personas visitan el sitio y cómo lo usan. La base legal es tu consentimiento (art. 22.2 de la LSSI y art. 6.1.a del RGPD). Hasta que no aceptes, no se instalan:"
+      ],
+      "list": [
+        "_ga (Google): distinguir visitantes de forma anónima. Duración: 2 años.",
+        "_ga_<ID> (Google): mantener el estado de la sesión. Duración: 2 años."
+      ],
+      "after": [
+        "No usamos cookies publicitarias. Puedes cambiar o retirar tu consentimiento cuando quieras con el botón de abajo, o borrando las cookies desde la configuración de tu navegador."
+      ]
+    }
+  ],
+  "change_consent": "Cambiar preferencias de cookies"
+}

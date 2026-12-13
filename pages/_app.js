@@ -3,6 +3,7 @@ import { PagesProgressBar as ProgressBar } from 'next-nprogress-bar';
 import primaryFont from '@/utils/fonts';
 import { environments } from '@/utils/constants';
 import { SiteProvider } from '@/contexts/SiteContext';
+import CookieBanner from '@/components/Molecules/CookieBanner';
 import 'react-toastify/dist/ReactToastify.css';
 import '@/styles/main.css';
 
@@ -17,6 +18,7 @@ function App({ Component, pageProps }) {
         `}
       </style>
       <Component {...pageProps} />
+      <CookieBanner />
       {process.env.NEXT_PUBLIC_ENVIRONMENT_KEY === environments.production && (
         <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM} />
       )}

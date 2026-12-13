@@ -1,0 +1,67 @@
+{
+  "seo": {
+    "title": "CASSÉTICA® — Analog Currency",
+    "description": "Independent design rooted in music culture."
+  },
+  "nav": {
+    "concept": "CONCEPT",
+    "product": "V.1",
+    "partnerships": "PARTNERSHIPS"
+  },
+  "hero": {
+    "title": "ANALOG\nCURRENCY.",
+    "credit": "VINYL CREDITS.",
+    "body": "Independent design rooted in music culture."
+  },
+  "photos": {
+    "front_alt": "CASSÉTICA cassette and case, front view",
+    "both_sides_alt": "Both sides of the cassette",
+    "cassettes_alt": "Nine CASSÉTICA cassettes in different colours",
+    "label_alt": "CASSÉTICA Analog Currency label, Vinyl Credit",
+    "rear_alt": "Rear view of the cassette and its case"
+  },
+  "concept": {
+    "title": "We create\nanalog value.",
+    "body": [
+      "We believe in reuse and circularity across physical music formats.",
+      "We turn cassettes into credits for new vinyl records, creating a new way to exchange music."
+    ]
+  },
+  "partnerships": {
+    "title": "GLOBAL\nRECORD STORES.",
+    "body": [
+      "We partner with the best independent record stores around the world, giving you access to Vinyl Credits to discover, choose and enjoy the music you love.",
+      "We want the music to never stop playing, wherever you are."
+    ]
+  },
+  "register": {
+    "title": "Your credit is waiting.",
+    "intro": "Sign up, confirm your email and get your vinyl discount code.",
+    "name": "Name",
+    "name_error": "Enter your name.",
+    "email": "Email",
+    "email_error": "Check your email.",
+    "phone": "Phone",
+    "phone_error": "Check your phone number.",
+    "privacy": "I have read and accept the",
+    "privacy_link": "privacy policy",
+    "privacy_error": "You must accept the privacy policy.",
+    "marketing": "I want to receive CASSÉTICA news (optional).",
+    "submit": "Get my code",
+    "error": "We couldn't complete your sign-up. Check your details and try again.",
+    "sent_title": "Check your inbox.",
+    "sent_text": "We sent you a link to confirm your email. Open it to see your discount code.",
+    "see_landing": "See CASSÉTICA"
+  },
+  "code": {
+    "copy": "Copy code",
+    "copied": "Copied!",
+    "soldout": "Email confirmed, but this edition's codes are sold out. We'll let you know if new ones come up.",
+    "invalid": "This link is invalid or expired. Scan the QR again to get a new one.",
+    "error": "Something went wrong. Please try again in a few minutes."
+  },
+  "toast": {
+    "title": "Your CASSÉTICA code · {{value}}",
+    "hint": "Show it at a participating record store. We also emailed it to you with a QR."
+  }
+}

@@ -2,10 +2,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { localePath } from '@/utils';
+import PropTypes from 'prop-types';
 
-const ProjectCard = ({ project, lang }) => (
+const ProjectCard = ({ project, lang, href, external = false }) => (
   <Link
-    href={localePath(lang, `/projects/${project?.slug}`)}
+    href={href || localePath(lang, `/projects/${project?.slug}`)}
+    {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
     className="relative block overflow-hidden border rounded-xl border-neutral-800 group"
   >
     <div className="relative w-full aspect-[16/9]">
@@ -46,5 +48,21 @@ const ProjectCard = ({ project, lang }) => (
     </div>
   </Link>
 );
+
+ProjectCard.propTypes = {
+  project: PropTypes.shape({
+    slug: PropTypes.string,
+    title: PropTypes.string,
+    description: PropTypes.oneOfType([PropTypes.string, PropTypes.shape({})]),
+    category: PropTypes.string,
+    primaryImage: PropTypes.shape({ url: PropTypes.string }),
+    seoMetadata: PropTypes.shape({
+      seoImage: PropTypes.shape({ url: PropTypes.string }),
+    }),
+  }).isRequired,
+  lang: PropTypes.string,
+  href: PropTypes.string,
+  external: PropTypes.bool,
+};
 
 export default ProjectCard;

@@ -1,0 +1,82 @@
+{
+  "seo": {
+    "title": "Privacy policy",
+    "description": "How we process your personal data and which cookies we use."
+  },
+  "title": "Privacy policy",
+  "updated": "Updated on December 11, 2026",
+  "draft_notice": "Draft text pending legal review.",
+  "sections": [
+    {
+      "title": "Data controller",
+      "list": [
+        "Owner: Gonzalo Saavedra Duval (83s Content / GSD00)",
+        "Tax ID: Y8794404T",
+        "Address: Carrer de Mallorca 154, Barcelona, Spain",
+        "Contact: gonzalo@83s.cl"
+      ]
+    },
+    {
+      "title": "What data we process and why",
+      "body": [
+        "Contact form: your name, your email and your message, solely to reply to your enquiry.",
+        "CASSÉTICA: your name, email and phone number, to verify your email, assign you a discount code, manage its redemption at participating record stores and, if you agree, send you CASSÉTICA news.",
+        "We do not build profiles or sell your data."
+      ]
+    },
+    {
+      "title": "Legal basis",
+      "body": [
+        "Contact form and CASSÉTICA news: your consent (art. 6.1.a of the General Data Protection Regulation), given by ticking the box on the form. You can withdraw it at any time.",
+        "Discount code management: your participation in the CASSÉTICA promotion (art. 6.1.b GDPR)."
+      ]
+    },
+    {
+      "title": "Retention",
+      "body": [
+        "Contact form: as long as needed to handle your enquiry and at most 12 months after the last contact.",
+        "CASSÉTICA: until you unsubscribe or withdraw your consent. Redemption data for your code is kept for the duration of the promotion and afterwards only as long as the law requires."
+      ]
+    },
+    {
+      "title": "Recipients",
+      "body": [
+        "We do not share your data with third parties unless legally required. Participating record stores only access the data needed to validate your code. To run the site we work with providers acting as data processors:"
+      ],
+      "list": [
+        "Vercel Inc.: site hosting.",
+        "Neon: database for CASSÉTICA registrations.",
+        "Resend: sending emails (verification, code and internal notices) and managing the contact list.",
+        "EmailJS: delivering the contact form to our inbox.",
+        "Cloudflare, Inc.: spam protection (Turnstile).",
+        "Google Ireland Limited: visit measurement with Google Analytics, only if you accept analytics cookies.",
+        "Vimeo: video playback, configured without tracking (Do Not Track)."
+      ],
+      "after": [
+        "Some of these providers may process data outside the European Economic Area, with the safeguards provided by the GDPR (standard contractual clauses or the EU-US Data Privacy Framework)."
+      ]
+    },
+    {
+      "title": "Your rights",
+      "body": [
+        "You can exercise your rights of access, rectification, erasure, objection, restriction and portability by writing to gonzalo@83s.cl. If you believe we have not handled your request properly, you can lodge a complaint with the Spanish Data Protection Agency (www.aepd.es) or with the supervisory authority of your country."
+      ]
+    },
+    {
+      "title": "Cookies",
+      "body": [
+        "A cookie is a small file the site stores in your browser. We use two kinds:",
+        "Technical (always on). They are needed for the site to work and do not require consent: we store your cookie choice in your browser (gsd-consent), Cloudflare may use security cookies to protect the forms against spam (Turnstile), and the CASSÉTICA admin panel uses a session cookie for authorised staff only.",
+        "Analytics (only if you accept them). We use Google Analytics, through Google Tag Manager, to know how many people visit the site and how they use it. The legal basis is your consent (art. 22.2 LSSI and art. 6.1.a GDPR). They are not set until you accept:"
+      ],
+      "list": [
+        "_ga (Google): distinguishes visitors anonymously. Duration: 2 years.",
+        "_ga_<ID> (Google): keeps the session state. Duration: 2 years."
+      ],
+      "after": [
+        "We do not use advertising cookies. You can change or withdraw your consent at any time with the button below, or by deleting cookies in your browser settings."
+      ]
+    }
+  ],
+  "change_consent": "Change cookie preferences"
+}

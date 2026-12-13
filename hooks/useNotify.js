@@ -11,7 +11,8 @@ const toastConfig = {
 };
 
 const useNotify = () => {
-  const notification = (status, message) => {
+  // options: any react-toastify option, e.g. { toastId } to avoid duplicates.
+  const notification = (status, message, options = {}) => {
     const notifyMap = {
       success: toast.success,
       warning: toast.warning,
@@ -20,7 +21,7 @@ const useNotify = () => {
     };
 
     const notify = notifyMap[status] || toast.success;
-    notify(message, { ...toastConfig });
+    notify(message, { ...toastConfig, ...options });
   };
   return [notification];
 };
