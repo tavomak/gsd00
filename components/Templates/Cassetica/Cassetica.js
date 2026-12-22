@@ -14,12 +14,18 @@ const NAV = [
 
 const LABEL = { width: 1858, height: 333 };
 
-const Photo = ({ name, alt, priority = false }) => (
+const Photo = ({
+  name,
+  alt,
+  width = 1536,
+  height = 1024,
+  priority = false,
+}) => (
   <Image
     src={`/cassetica/${name}.jpg`}
     alt={alt}
-    width={1536}
-    height={1024}
+    width={width}
+    height={height}
     priority={priority}
     className="w-full h-auto"
   />
@@ -28,6 +34,8 @@ const Photo = ({ name, alt, priority = false }) => (
 Photo.propTypes = {
   name: PropTypes.string.isRequired,
   alt: PropTypes.string.isRequired,
+  width: PropTypes.number,
+  height: PropTypes.number,
   priority: PropTypes.bool,
 };
 
@@ -80,11 +88,11 @@ const Cassetica = ({ gated = false }) => {
           <Image
             src="/cassetica/logo.png"
             alt="CASSÉTICA®"
-            width={2172}
-            height={724}
+            width={1110}
+            height={203}
             sizes="370px"
             priority
-            className="h-auto -ml-[1.5%] brightness-105 mix-blend-multiply w-[clamp(180px,30vw,370px)]"
+            className="h-auto brightness-105 mix-blend-multiply w-[clamp(180px,30vw,370px)]"
           />
           <nav className="flex items-center gap-2 text-[10px] font-bold uppercase md:gap-[18px] md:text-[11px]">
             {NAV.map(([key, href]) => (
@@ -138,6 +146,23 @@ const Cassetica = ({ gated = false }) => {
         <FadeIn>
           <figure className="mt-1.5 md:mt-2">
             <Photo name="cassettes" alt={t('photos.cassettes_alt')} />
+          </figure>
+        </FadeIn>
+
+        <FadeIn>
+          <figure className="mt-1.5 md:mt-2">
+            <Photo
+              name="display"
+              alt={t('photos.display_alt')}
+              width={1440}
+              height={810}
+            />
+          </figure>
+        </FadeIn>
+
+        <FadeIn>
+          <figure className="mt-1.5 md:mt-2">
+            <Photo name="stack" alt={t('photos.stack_alt')} />
           </figure>
         </FadeIn>
 

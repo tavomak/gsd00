@@ -134,8 +134,8 @@ const CasseticaRegister = () => {
           <Image
             src="/cassetica/logo.png"
             alt="CASSÉTICA®"
-            width={2172}
-            height={724}
+            width={1110}
+            height={203}
             sizes="220px"
             priority
             className="w-[180px] h-auto brightness-105 mix-blend-multiply"
