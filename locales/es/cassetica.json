@@ -14,13 +14,15 @@
     "body": "Transformamos formatos físicos existentes en nuevas oportunidades de descubrimiento musical."
   },
   "photos": {
+    "hero_alt": "Cassette transparente con etiqueta escrita a mano y el texto «REC — YOUR MESSAGE»",
     "front_alt": "Cassette y caja CASSÉTICA, vista frontal",
     "both_sides_alt": "Ambas caras del cassette",
     "cassettes_alt": "Nueve cassettes CASSÉTICA en distintos colores",
     "label_alt": "Etiqueta CASSÉTICA Analog Currency, Vinyl Credit",
     "rear_alt": "Vista trasera del cassette y su caja",
     "display_alt": "Exhibidor de acrílico con cassettes CASSÉTICA y un cassette abierto",
-    "stack_alt": "Cassettes CASSÉTICA apilados en un exhibidor de acrílico"
+    "stack_alt": "Cassettes CASSÉTICA apilados en un exhibidor de acrílico",
+    "recycling_alt": "Disco con el texto «Music Recycling» en espiral"
   },
   "concept": {
     "title": "Una nueva\nmoneda musical.",

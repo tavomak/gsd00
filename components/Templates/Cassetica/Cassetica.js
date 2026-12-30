@@ -18,8 +18,11 @@ const NAV = [
 
 const LABEL = { width: 1858, height: 333 };
 
+// Same body size as the other landings (see Cansed).
+const TEXT = 'max-w-[560px] text-base md:text-lg leading-[1.45]';
+
 // Lightbox order = page order.
-const PHOTOS = ['front', 'both-sides', 'rear', 'cassettes', 'display', 'stack'];
+const PHOTOS = ['hero', 'both-sides', 'rear', 'cassettes', 'display', 'stack'];
 
 const Photo = ({
   name,
@@ -60,15 +63,12 @@ const Manifesto = ({ id, title, body, inline = false }) => (
     id={id}
     className="grid gap-4 py-6 md:py-8 md:gap-6 md:grid-cols-[1fr_1.4fr]"
   >
-    <h2 className="font-bold leading-[.95] whitespace-pre-line tracking-[-.055em] text-2xl md:text-4xl">
+    <h2 className="font-black leading-none whitespace-pre-line tracking-[-.045em] text-2xl md:text-4xl">
       {title}
     </h2>
     <div>
       {body.map((item) => (
-        <p
-          key={item.title || item}
-          className="mb-3 leading-[1.13] tracking-[-.035em] text-lg md:text-2xl"
-        >
+        <p key={item.title || item} className={`${TEXT} mb-5 last:mb-0`}>
           {item.title ? (
             <>
               <strong className="font-extrabold">{item.title}</strong>
@@ -143,20 +143,20 @@ const Cassetica = ({ gated = false }) => {
             <h2 className="font-black whitespace-pre-line leading-[.86] tracking-[-.075em] text-3xl md:text-5xl">
               {t('hero.title')}
             </h2>
-            <p className="mt-3 font-extrabold tracking-[-.045em] text-lg md:text-2xl">
+            <p className="mt-3 font-bold text-base md:text-lg">
               {t('hero.credit')}
             </p>
           </div>
-          <p className="max-w-[480px] leading-[1.15] tracking-[-.035em] text-base md:text-lg">
-            {t('hero.body')}
-          </p>
+          <p className={TEXT}>{t('hero.body')}</p>
         </section>
 
         <figure id="producto">
           <Photo
             onOpen={open}
-            name="front"
-            alt={t('photos.front_alt')}
+            name="hero"
+            alt={t('photos.hero_alt')}
+            width={1600}
+            height={872}
             priority
           />
         </figure>
@@ -259,11 +259,21 @@ const Cassetica = ({ gated = false }) => {
           />
         </FadeIn>
 
-        <footer className="px-3 py-5 mt-2 font-black text-white leading-[.9] tracking-[-.075em] bg-[#111] text-3xl md:text-5xl md:px-5 md:py-6">
-          MUSIC FOR MUSIC.
-          <p className="mt-3 font-normal leading-tight tracking-normal text-xs md:text-sm">
-            {t('footer.credit')}
-          </p>
+        <footer className="flex items-center justify-between gap-4 px-3 py-5 mt-2 font-black text-white leading-[.9] tracking-[-.075em] bg-[#111] text-3xl md:text-5xl md:px-5 md:py-6">
+          <div>
+            MUSIC FOR MUSIC.
+            <p className="mt-3 font-normal leading-tight tracking-normal text-xs md:text-sm">
+              {t('footer.credit')}
+            </p>
+          </div>
+          <Image
+            src="/cassetica/music-recycling.jpg"
+            alt={t('photos.recycling_alt')}
+            width={1254}
+            height={1254}
+            sizes="208px"
+            className="shrink-0 w-32 h-32 rounded-full md:w-52 md:h-52"
+          />
         </footer>
       </div>
       <Lightbox

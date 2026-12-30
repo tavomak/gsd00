@@ -14,13 +14,15 @@
     "body": "We turn existing physical formats into new opportunities for musical discovery."
   },
   "photos": {
+    "hero_alt": "Clear cassette with a handwritten label and the text “REC — YOUR MESSAGE”",
     "front_alt": "CASSÉTICA cassette and case, front view",
     "both_sides_alt": "Both sides of the cassette",
     "cassettes_alt": "Nine CASSÉTICA cassettes in different colours",
     "label_alt": "CASSÉTICA Analog Currency label, Vinyl Credit",
     "rear_alt": "Rear view of the cassette and its case",
     "display_alt": "Acrylic display with CASSÉTICA cassettes and an open cassette",
-    "stack_alt": "CASSÉTICA cassettes stacked in an acrylic display"
+    "stack_alt": "CASSÉTICA cassettes stacked in an acrylic display",
+    "recycling_alt": "Record with “Music Recycling” written in a spiral"
   },
   "concept": {
     "title": "A new musical\ncurrency.",
