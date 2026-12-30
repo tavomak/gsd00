@@ -48,50 +48,76 @@ const send = (to, subject, text, html) =>
 
 const COPY = {
   es: {
-    linkSubject: 'Confirma tu email y recibe tu código CASSÉTICA',
-    linkText:
-      'Pulsa el enlace para confirmar tu email y ver tu código de descuento:',
-    linkButton: 'Ver mi código',
-    linkIgnore: 'Si no te registraste en CASSÉTICA, ignora este correo.',
     codeSubject: (code) => `Tu código CASSÉTICA: ${code}`,
-    codeText: (value) =>
-      `Tu código vale ${value}. Preséntalo en una disquería participante para canjearlo.`,
-    codeQr: 'En la tienda pueden escanear este QR para canjear tu código.',
+    codeIntro: 'Este es tu código CASSÉTICA:',
+    codeHow:
+      'Lleva el cassette a una de estas tiendas. Allí escanean este QR (o les dices tu código), recogen el cassette y te entregan tu beneficio en el momento.',
+    codeStores: 'Tiendas participantes',
+    codeButton: 'Ver mi código',
+    codeIgnore: 'Si no te registraste en CASSÉTICA, ignora este correo.',
+    receiptSubject: (benefit) => `Tu beneficio CASSÉTICA: ${benefit}`,
+    receiptText: (store, date) =>
+      `Gracias por devolver tu cassette en ${store} el ${date}. Este es el beneficio que recibiste:`,
+    receiptAgain:
+      'El cassette ya está listo para su próxima persona. ¿Tienes otro? Escanea su QR y recibirás un código nuevo.',
   },
   en: {
-    linkSubject: 'Confirm your email and get your CASSÉTICA code',
-    linkText:
-      'Click the link to confirm your email and see your discount code:',
-    linkButton: 'See my code',
-    linkIgnore: "If you didn't sign up for CASSÉTICA, ignore this email.",
     codeSubject: (code) => `Your CASSÉTICA code: ${code}`,
-    codeText: (value) =>
-      `Your code is worth ${value}. Show it at a participating record store to redeem it.`,
-    codeQr: 'The store can scan this QR to redeem your code.',
+    codeIntro: 'This is your CASSÉTICA code:',
+    codeHow:
+      'Take the cassette to one of these stores. They scan this QR (or you tell them your code), take the cassette back and hand you your benefit on the spot.',
+    codeStores: 'Participating stores',
+    codeButton: 'See my code',
+    codeIgnore: "If you didn't sign up for CASSÉTICA, ignore this email.",
+    receiptSubject: (benefit) => `Your CASSÉTICA benefit: ${benefit}`,
+    receiptText: (store, date) =>
+      `Thanks for returning your cassette at ${store} on ${date}. This is the benefit you got:`,
+    receiptAgain:
+      'The cassette is ready for its next person. Got another one? Scan its QR to get a new code.',
   },
 };
 
 const copy = (locale) => COPY[locale] || COPY.es;
+const storeLine = (s) => (s.city ? `${s.name} (${s.city})` : s.name);
 
-export function sendMagicLink(to, url, locale) {
-  const c = copy(locale);
-  return send(
-    to,
-    c.linkSubject,
-    `${c.linkText}\n\n${url}\n\n${c.linkIgnore}`,
-    `<p>${c.linkText}</p><p><a href="${esc(url)}" style="display:inline-block;padding:12px 20px;background:#111;color:#fff;text-decoration:none;font-weight:bold">${c.linkButton}</a></p><p style="color:#666;font-size:12px">${c.linkIgnore}</p>`
-  );
-}
-
-// origin: site URL for the QR image (store staff scan it to open the code in /admin).
-export function sendCode(to, code, value, locale, origin) {
+// url: the "Tu código" page. origin: site URL for the QR image (staff scan it to open
+// /admin/cassetica/canjear). The page shows the QR too, for mail apps that block images.
+export function sendCode(to, locale, { code, url, stores, origin }) {
   const c = copy(locale);
   const qr = `${origin}/api/cassetica/qr?c=${encodeURIComponent(code)}`;
+  const list = stores.map(storeLine);
   return send(
     to,
     c.codeSubject(code),
-    `${code}\n\n${c.codeText(value)}`,
-    `<p style="font-size:32px;font-weight:900;letter-spacing:2px">${esc(code)}</p><p>${esc(c.codeText(value))}</p><p><img src="${esc(qr)}" width="240" height="240" alt="QR ${esc(code)}" style="display:block"></p><p style="color:#666;font-size:12px">${esc(c.codeQr)}</p>`
+    [
+      c.codeIntro,
+      code,
+      c.codeHow,
+      `${c.codeStores}:\n${list.map((s) => `- ${s}`).join('\n')}`,
+      `${c.codeButton}: ${url}`,
+      c.codeIgnore,
+    ].join('\n\n'),
+    `<p>${esc(c.codeIntro)}</p><p style="font-size:32px;font-weight:900;letter-spacing:2px">${esc(code)}</p><p><img src="${esc(qr)}" width="240" height="240" alt="QR ${esc(code)}" style="display:block"></p><p>${esc(c.codeHow)}</p><p><strong>${esc(c.codeStores)}</strong><br>${list.map(esc).join('<br>')}</p><p><a href="${esc(url)}" style="display:inline-block;padding:12px 20px;background:#111;color:#fff;text-decoration:none;font-weight:bold">${esc(c.codeButton)}</a></p><p style="color:#666;font-size:12px">${esc(c.codeIgnore)}</p>`
+  );
+}
+
+// After the store took the cassette back: what they got, as a receipt.
+export function sendReceipt(
+  to,
+  locale,
+  { benefit, description, store, usedAt }
+) {
+  const c = copy(locale);
+  const date = new Date(usedAt).toLocaleDateString(
+    locale === 'en' ? 'en' : 'es'
+  );
+  return send(
+    to,
+    c.receiptSubject(benefit),
+    [c.receiptText(store, date), benefit, description, c.receiptAgain]
+      .filter(Boolean)
+      .join('\n\n'),
+    `<p>${esc(c.receiptText(store, date))}</p><p style="font-size:24px;font-weight:900">${esc(benefit)}</p>${description ? `<p>${esc(description)}</p>` : ''}<p style="color:#666;font-size:12px">${esc(c.receiptAgain)}</p>`
   );
 }
 
@@ -111,19 +137,21 @@ export function sendAdminCode(to, code, locale) {
   );
 }
 
-export function notifyTeam(user, code, value) {
+// Team heads-up on each redemption (CASSETICA_NOTIFY_TO).
+export function notifyTeam(user, { code, benefit, store }) {
   const lines = [
     `Nombre: ${user.name}`,
     `Email: ${user.email}`,
     `Teléfono: ${user.phone}`,
-    `Código: ${code || 'sin código (bolsa agotada)'}`,
-    `Valor: ${value || '-'}`,
+    `Código: ${code}`,
+    `Beneficio: ${benefit}`,
+    `Tienda: ${store}`,
     `Acepta novedades: ${user.marketing_consent_at ? 'sí' : 'no'}`,
     `Origen: ${user.qr_ref || '-'}`,
   ];
   return send(
     process.env.CASSETICA_NOTIFY_TO,
-    `[CASSÉTICA] Nuevo registro verificado — ${user.name}`,
+    `[CASSÉTICA] Cassette recibido en ${store} — ${user.name}`,
     lines.join('\n'),
     `<p>${lines.map(esc).join('<br>')}</p>`
   );

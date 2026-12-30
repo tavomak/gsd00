@@ -13,7 +13,6 @@ import {
   useAdminAction,
   useConfirm,
 } from '@/components/Atoms/AdminUi';
-import { formatDiscount } from '@/utils/cassetica/helpers';
 import useNotify from '@/hooks/useNotify';
 
 const SECTION = 'p-4 mb-4 border rounded-lg border-white/10';
@@ -24,9 +23,9 @@ const ERRORS = [
   'name',
   'email',
   'phone',
-  'soldout',
   'used',
-  'has_code',
+  'has_active',
+  'benefit_inactive',
   'not_used',
   'invalid',
   'other_store',
@@ -70,7 +69,7 @@ export const History = ({ query, stores, title }) => {
   // Stored values are raw text: make booleans, store ids and dates readable.
   const show = (field, v) => {
     if (v == null) return '—';
-    if (field === 'verified' || field === 'marketing')
+    if (['marketing', 'benefit_active'].includes(field))
       return t(v === 'true' ? 'yes' : 'no');
     if (field === 'used_store_id')
       return stores.find((s) => String(s.id) === v)?.name || v;
@@ -127,15 +126,59 @@ History.propTypes = {
   title: PropTypes.string,
 };
 
-// One registration / code: person data, redemption, code actions and history.
-// Used by /admin/cassetica/canjear (by code) and /admin/cassetica/registros/[id] (by person).
+const RADIO =
+  'flex items-start gap-3 p-3 border rounded-lg cursor-pointer border-white/15 has-[:checked]:border-primary-color has-[:checked]:bg-primary-color/10';
+
+// Benefit picker: active ones, plus `keep` (the recorded one, even if now inactive).
+const BenefitChoice = ({ benefits, value, onChange, keep = null, legend }) => {
+  const options = benefits.filter((b) => b.active || b.id === keep);
+  return (
+    <fieldset className="space-y-2">
+      <legend className={`${LABEL} !ml-0 mb-2`}>{legend}</legend>
+      {options.map((b) => (
+        <label key={b.id} htmlFor={`benefit-${b.id}`} className={RADIO}>
+          <input
+            id={`benefit-${b.id}`}
+            type="radio"
+            name="benefit"
+            value={b.id}
+            checked={String(value) === String(b.id)}
+            onChange={() => onChange(String(b.id))}
+            className="mt-1 accent-[#f8b133]"
+          />
+          <span className="min-w-0">
+            <span className="block font-bold">{b.name}</span>
+            {b.description && (
+              <span className="block text-xs text-white/70">
+                {b.description}
+              </span>
+            )}
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+};
+
+BenefitChoice.propTypes = {
+  benefits: PropTypes.arrayOf(PropTypes.shape({})).isRequired,
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+  onChange: PropTypes.func.isRequired,
+  keep: PropTypes.number,
+  legend: PropTypes.string.isRequired,
+};
+
+// One code with its person: redemption (cassette back → benefit), code actions, history.
+// Used by /admin/cassetica/canjear (by code) and /admin/cassetica/registros/[id] (per person).
 // onChanged(code) asks the page to reload its server data (code may be a new one).
 const AdminDetail = ({
   detail,
   onChanged,
   stores,
+  benefits,
   isSuper,
   ownStoreId = null,
+  showPerson = true,
 }) => {
   const { t, lang } = useTranslation('admin');
   const [notification] = useNotify();
@@ -145,10 +188,12 @@ const AdminDetail = ({
   const [form, setForm] = useState({});
   const [initial, setInitial] = useState({}); // form as opened, to detect unsaved edits
   const [storeId, setStoreId] = useState('');
+  const [benefitId, setBenefitId] = useState('');
 
-  const userId = detail?.user_id ?? detail?.id ?? null;
+  const userId = detail?.user_id ?? null;
   const used = Boolean(detail?.used_at);
-  const canRedeem = Boolean(detail?.code && userId && !used);
+  const canRedeem = Boolean(detail?.code && !used);
+  const hasBenefits = benefits.some((b) => b.active);
   // Store staff can only correct or undo their own store's redemptions (enforced server-side too).
   const canFix = isSuper || detail?.used_store_id === ownStoreId;
 
@@ -156,6 +201,7 @@ const AdminDetail = ({
   useEffect(() => {
     setEditing('');
     setStoreId('');
+    setBenefitId('');
   }, [detail]);
 
   const call = run;
@@ -182,11 +228,11 @@ const AdminDetail = ({
             name: detail.name || '',
             email: detail.email || '',
             phone: detail.phone || '',
-            verified: Boolean(detail.verified_at),
             marketing: Boolean(detail.marketing_consent_at),
           }
         : {
             storeId: detail.used_store_id || '',
+            benefitId: detail.benefit_id || '',
             usedAt: toLocalInput(detail.used_at),
           };
     setForm(values);
@@ -215,7 +261,12 @@ const AdminDetail = ({
         action: 'fix_redeem',
         code: detail.code,
         storeId: Number(form.storeId),
-        usedAt: new Date(form.usedAt).toISOString(),
+        benefitId: Number(form.benefitId),
+        // Untouched minute-precision input: keep the exact original time (no fake change).
+        usedAt:
+          form.usedAt === initial.usedAt
+            ? detail.used_at
+            : new Date(form.usedAt).toISOString(),
       },
       'saved',
       () => {
@@ -224,14 +275,29 @@ const AdminDetail = ({
       }
     );
   };
-  const redeem = () =>
+  const redeem = async () => {
+    const benefit = benefits.find((b) => String(b.id) === benefitId);
+    if (
+      !(await confirm(
+        t('confirm_redeem', { benefit: benefit?.name }),
+        t('redeem'),
+        false
+      ))
+    )
+      return;
     call(
       'redeem',
       API,
-      { action: 'redeem', code: detail.code, storeId: Number(storeId) },
+      {
+        action: 'redeem',
+        code: detail.code,
+        storeId: Number(storeId),
+        benefitId: Number(benefitId),
+      },
       'redeemed',
       () => onChanged(detail.code)
     );
+  };
   const undo = async () =>
     (await confirm(t('confirm_undo'), t('undo_redeem'))) &&
     call(
@@ -250,10 +316,6 @@ const AdminDetail = ({
       'regenerated',
       ({ code }) => onChanged(code)
     );
-  const generate = () =>
-    call('gen', API, { action: 'generate', userId }, 'generated', ({ code }) =>
-      onChanged(code)
-    );
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(detail.code);
@@ -263,29 +325,23 @@ const AdminDetail = ({
     }
   };
 
-  let status = t('status_unassigned');
-  if (used)
-    status = t('status_used', {
-      date: new Date(detail.used_at).toLocaleString(lang),
-      store: detail.store,
-    });
-  else if (canRedeem) status = t('status_ready');
+  const status = used
+    ? t('status_used', {
+        date: new Date(detail.used_at).toLocaleString(lang),
+        store: detail.store,
+      })
+    : t('status_ready');
 
   return (
     <div className={`${CARD} max-w-2xl`}>
       {confirmDialog}
       <div className="mb-4">
         <p className="text-xs font-bold uppercase text-primary-color">
-          {detail.code ? t('col_code') : t('col_name')}
+          {t('col_code')}
         </p>
         <h3 className="text-2xl font-bold [overflow-wrap:anywhere] md:text-3xl">
-          {detail.code || detail.name}
+          {detail.code}
         </h3>
-        {detail.code && (
-          <p className="text-lg">
-            {formatDiscount(detail.discount_value, detail.discount_unit, lang)}
-          </p>
-        )}
       </div>
 
       {/* Redeemed: a big, unmistakable confirmation the store can show the customer. */}
@@ -302,19 +358,18 @@ const AdminDetail = ({
             <p className="text-xl font-bold uppercase text-primary-color">
               {t('redeemed_title')}
             </p>
+            <p className="text-lg font-bold">
+              {t('benefit_handed', { benefit: detail.benefit_name })}
+            </p>
             <p className="text-sm">{status}</p>
           </div>
         </div>
       ) : (
-        <p
-          className={`mb-4 font-bold ${canRedeem ? 'text-primary-color' : 'text-white/60'}`}
-        >
-          {detail.code ? status : t('no_code')}
-        </p>
+        <p className="mb-4 font-bold text-primary-color">{status}</p>
       )}
 
       {/* Person: view / edit */}
-      {userId && editing !== 'person' && (
+      {showPerson && editing !== 'person' && (
         <section className={SECTION}>
           <dl className="mb-3 space-y-2 text-sm">
             <Row label={t('col_name')}>{detail.name}</Row>
@@ -334,9 +389,6 @@ const AdminDetail = ({
           </dl>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
-              <Badge on={Boolean(detail.verified_at)}>
-                {t(detail.verified_at ? 'badge_verified' : 'badge_unverified')}
-              </Badge>
               {detail.marketing_consent_at && (
                 <Badge on>{t('col_marketing')}</Badge>
               )}
@@ -379,24 +431,6 @@ const AdminDetail = ({
             required
             autoComplete="off"
           />
-          <label
-            htmlFor="edit-verified"
-            className="flex items-center gap-3 mb-2 text-sm"
-          >
-            <input
-              id="edit-verified"
-              type="checkbox"
-              checked={form.verified}
-              onChange={set('verified')}
-              className="accent-[#f8b133]"
-            />
-            {t('badge_verified')}
-          </label>
-          {detail.code && !form.verified && (
-            <p role="alert" className="mb-2 ml-7 text-xs text-primary-color">
-              {t('unverify_has_code')}
-            </p>
-          )}
           {detail.marketing_consent_at && (
             <label
               htmlFor="edit-marketing"
@@ -438,7 +472,20 @@ const AdminDetail = ({
 
       {/* Redemption: redeem / correct / undo */}
       {canRedeem && (
-        <section className={`${SECTION} space-y-2`}>
+        <section className={`${SECTION} space-y-3`}>
+          <p className="text-sm">{t('redeem_verify')}</p>
+          {hasBenefits ? (
+            <BenefitChoice
+              benefits={benefits}
+              value={benefitId}
+              onChange={setBenefitId}
+              legend={t('benefit_choose')}
+            />
+          ) : (
+            <p role="alert" className="text-sm text-red-300">
+              {t('no_benefits')}
+            </p>
+          )}
           {isSuper && (
             <StoreSelect
               value={storeId}
@@ -449,7 +496,7 @@ const AdminDetail = ({
           )}
           <Button
             loading={busy === 'redeem'}
-            disabled={isSuper && !storeId}
+            disabled={!benefitId || (isSuper && !storeId)}
             onClick={redeem}
             className="justify-center w-full btn btn-primary active"
           >
@@ -480,6 +527,13 @@ const AdminDetail = ({
       )}
       {editing === 'redeem' && (
         <form onSubmit={saveRedeem} className={`${SECTION} space-y-3`}>
+          <BenefitChoice
+            benefits={benefits}
+            value={form.benefitId}
+            onChange={(v) => setForm((f) => ({ ...f, benefitId: v }))}
+            keep={detail.benefit_id}
+            legend={t('field_benefit')}
+          />
           {isSuper && (
             <StoreSelect
               value={form.storeId}
@@ -501,7 +555,7 @@ const AdminDetail = ({
             <Button
               submit
               loading={busy === 'fix'}
-              disabled={isSuper && !form.storeId}
+              disabled={!form.benefitId || (isSuper && !form.storeId)}
               className="justify-center flex-1 btn btn-primary active"
             >
               {t('save')}
@@ -517,18 +571,9 @@ const AdminDetail = ({
         </form>
       )}
 
-      {/* Code: generate / regenerate / copy */}
+      {/* Code: regenerate / copy */}
       <div className="flex flex-wrap gap-2 mb-4">
-        {!detail.code && userId && (
-          <Button
-            loading={busy === 'gen'}
-            onClick={generate}
-            className="justify-center flex-1 btn btn-primary"
-          >
-            {t('generate_code')}
-          </Button>
-        )}
-        {detail.code && !used && (
+        {!used && (
           <Button
             loading={busy === 'regen'}
             onClick={regenerate}
@@ -537,20 +582,18 @@ const AdminDetail = ({
             {t('regenerate_code')}
           </Button>
         )}
-        {detail.code && (
-          <Button
-            onClick={copy}
-            className="justify-center flex-1 btn btn-primary"
-          >
-            {t('copy_code')}
-          </Button>
-        )}
+        <Button
+          onClick={copy}
+          className="justify-center flex-1 btn btn-primary"
+        >
+          {t('copy_code')}
+        </Button>
         <div className="w-full empty:hidden">
-          <ErrorNote error={error} ids={['gen', 'regen']} />
+          <ErrorNote error={error} ids={['regen']} />
         </div>
       </div>
 
-      {userId && (
+      {showPerson && (
         <History
           key={`${userId}-${detail.code}-${detail.used_at}`}
           query={`userId=${userId}`}
@@ -563,24 +606,24 @@ const AdminDetail = ({
 
 AdminDetail.propTypes = {
   detail: PropTypes.shape({
-    id: PropTypes.number,
     user_id: PropTypes.number,
     code: PropTypes.string,
-    discount_value: PropTypes.string,
-    discount_unit: PropTypes.string,
     used_at: PropTypes.string,
     used_store_id: PropTypes.number,
+    benefit_id: PropTypes.number,
+    benefit_name: PropTypes.string,
     store: PropTypes.string,
     name: PropTypes.string,
     email: PropTypes.string,
     phone: PropTypes.string,
-    verified_at: PropTypes.string,
     marketing_consent_at: PropTypes.string,
   }).isRequired,
   onChanged: PropTypes.func.isRequired,
   stores: PropTypes.arrayOf(PropTypes.shape({})).isRequired,
+  benefits: PropTypes.arrayOf(PropTypes.shape({})).isRequired,
   isSuper: PropTypes.bool.isRequired,
   ownStoreId: PropTypes.number,
+  showPerson: PropTypes.bool,
 };
 
 export default AdminDetail;

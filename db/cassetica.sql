@@ -1,5 +1,8 @@
--- CASSÉTICA: QR → registro → código de descuento. See .agents/specs/cassetica-qr.md
+-- CASSÉTICA: QR → registro → código → la tienda recibe el cassette y entrega un beneficio.
+-- See .agents/specs/cassetica-qr.md
 -- Idempotent: safe to run again on any Neon branch (SQL Editor or a one-off script).
+-- A DB created before the benefits model (2026-12-30, empty pilot tables) needs first:
+--   drop table if exists changes, codes, users cascade;
 
 create table if not exists stores (
   id serial primary key,
@@ -22,23 +25,36 @@ create table if not exists users (
   phone text not null,
   consent_at timestamptz not null,       -- privacy accepted (required)
   marketing_consent_at timestamptz,      -- news opt-in (optional)
-  verified_at timestamptz,
   qr_ref text,
+  locale text not null default 'es' check (locale in ('es', 'en')),  -- for emails
   created_at timestamptz not null default now()
 );
 
+-- Common catalogue: store staff pick one when they take a cassette back.
+create table if not exists benefits (
+  id serial primary key,
+  name text not null check (length(name) between 2 and 100),
+  description text not null default '',  -- what the person gets / how the store hands it over
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- One code per cycle (scan → register → return the cassette). A person may have many over
+-- time, but only one active (not redeemed) at a time: codes_one_active.
 create table if not exists codes (
   id serial primary key,
   code text not null unique,
-  discount_value numeric not null check (discount_value > 0),
-  discount_unit text not null,
-  user_id int unique references users(id),
-  assigned_at timestamptz,
+  user_id int not null references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  sent_at timestamptz,                   -- last code email (resend cooldown)
   used_at timestamptz,
   used_store_id int references stores(id),
   used_by text,
-  check (used_at is null or user_id is not null)
+  benefit_id int references benefits(id) on delete set null,
+  benefit_name text,                     -- copy at redemption: the record survives edits
+  check (used_at is null or (used_store_id is not null and benefit_name is not null))
 );
+create unique index if not exists codes_one_active on codes (user_id) where used_at is null;
 
 -- Admin edit history (who changed what, when). Values stored as text.
 create table if not exists changes (

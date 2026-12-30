@@ -5,7 +5,6 @@ import PropTypes from 'prop-types';
 import useTranslation from 'next-translate/useTranslation';
 import sql from '@/utils/cassetica/db';
 import { adminPage } from '@/utils/cassetica/adminPage';
-import { formatDiscount } from '@/utils/cassetica/helpers';
 import AdminLayout from '@/components/Templates/AdminLayout';
 import {
   Badge,
@@ -15,16 +14,19 @@ import {
   matches,
 } from '@/components/Atoms/AdminUi';
 
-// Everyone who registered (super only). ?estado= filters (chips), the search box narrows further.
+// Everyone who registered (super only), one row per person. ?estado= filters (chips), the search
+// box narrows further.
 export const getServerSideProps = adminPage(
   async () => ({
     rows: await sql`
-      select u.id, u.name, u.email, u.phone, u.verified_at, u.marketing_consent_at,
-             u.created_at, c.code, c.discount_value, c.discount_unit, c.used_at,
-             s.name as store
+      select u.id, u.name, u.email, u.marketing_consent_at, u.created_at,
+             max(c.code) filter (where c.used_at is null) as code,
+             count(c.used_at)::int as redeemed,
+             (array_agg(c.benefit_name order by c.used_at desc)
+                filter (where c.used_at is not null))[1] as last_benefit
       from users u
       left join codes c on c.user_id = u.id
-      left join stores s on s.id = c.used_store_id
+      group by u.id
       order by u.created_at desc, u.id desc`,
   }),
   { superOnly: true }
@@ -90,7 +92,7 @@ const Registrations = ({ admin, loadError, rows = [] }) => {
 
       <p className="mb-3 text-sm text-white/70" role="status">
         {visible.length === rows.length
-          ? t('results_count', { n: rows.length })
+          ? t('results_count', { count: rows.length })
           : t('filtered_count', { n: visible.length, total: rows.length })}
       </p>
 
@@ -121,23 +123,18 @@ const Registrations = ({ admin, loadError, rows = [] }) => {
                   >
                     {r.code || '—'}
                   </p>
-                  {r.code && (
+                  {r.redeemed > 0 && (
                     <p className="text-xs">
-                      {formatDiscount(r.discount_value, r.discount_unit, lang)}
+                      {t('redeemed_count', { count: r.redeemed })}
                     </p>
                   )}
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5 mt-3">
-                <Badge on={Boolean(r.verified_at)}>
-                  {t(r.verified_at ? 'badge_verified' : 'badge_unverified')}
-                </Badge>
                 {r.marketing_consent_at && (
                   <Badge on>{t('col_marketing')}</Badge>
                 )}
-                {r.used_at && (
-                  <Badge on>{t('badge_used', { date: date(r.used_at) })}</Badge>
-                )}
+                {r.last_benefit && <Badge>{r.last_benefit}</Badge>}
               </div>
             </Link>
           </li>
@@ -154,11 +151,10 @@ const Registrations = ({ admin, loadError, rows = [] }) => {
                   'name',
                   'email',
                   'registered',
-                  'verified',
                   'marketing',
                   'code',
-                  'value',
-                  'used',
+                  'redeemed',
+                  'last_benefit',
                 ].map((k) => (
                   <th
                     key={k}
@@ -191,21 +187,14 @@ const Registrations = ({ admin, loadError, rows = [] }) => {
                   <td className="px-4 py-3 tabular-nums">
                     {date(r.created_at)}
                   </td>
-                  <td className="px-4 py-3">{yes(r.verified_at)}</td>
                   <td className="px-4 py-3">{yes(r.marketing_consent_at)}</td>
                   <td
                     className={`px-4 py-3 font-bold ${r.code ? 'text-primary-color' : 'text-white/60'}`}
                   >
                     {r.code || '—'}
                   </td>
-                  <td className="px-4 py-3">
-                    {r.code
-                      ? formatDiscount(r.discount_value, r.discount_unit, lang)
-                      : '—'}
-                  </td>
-                  <td className="px-4 py-3 tabular-nums">
-                    {r.used_at ? `${date(r.used_at)} · ${r.store}` : '—'}
-                  </td>
+                  <td className="px-4 py-3 tabular-nums">{r.redeemed}</td>
+                  <td className="px-4 py-3">{r.last_benefit || '—'}</td>
                 </tr>
               ))}
             </tbody>

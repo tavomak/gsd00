@@ -3,6 +3,9 @@ import { verifyToken } from '@/utils/cassetica/token';
 
 export const SESSION_COOKIE = 'cassetica_admin';
 export const SESSION_TTL = 7 * 24 * 60 * 60;
+// Store staff log in at a counter with a customer waiting: keep them in for 90 days.
+// Removing the admin row still ends the session at once (getAdmin re-reads it).
+export const STORE_SESSION_TTL = 90 * 24 * 60 * 60;
 
 export const sessionCookie = (value, maxAge) =>
   `${SESSION_COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${

@@ -1,10 +1,14 @@
+import { useState } from 'react';
 import Image from 'next/image';
+import Lightbox from 'yet-another-react-lightbox';
+import Thumbnails from 'yet-another-react-lightbox/plugins/thumbnails';
+import 'yet-another-react-lightbox/styles.css';
+import 'yet-another-react-lightbox/plugins/thumbnails.css';
 import useTranslation from 'next-translate/useTranslation';
 import PropTypes from 'prop-types';
 import Layout from '@/components/Templates/Layout';
 import FadeIn from '@/components/Atoms/FadeIn';
 import CasseticaRegister from '@/components/Molecules/CasseticaRegister';
-import CasseticaCodeToast from '@/components/Molecules/CasseticaCodeToast';
 
 const NAV = [
   ['concept', '#concepto'],
@@ -14,21 +18,32 @@ const NAV = [
 
 const LABEL = { width: 1858, height: 333 };
 
+// Lightbox order = page order.
+const PHOTOS = ['front', 'both-sides', 'rear', 'cassettes', 'display', 'stack'];
+
 const Photo = ({
   name,
   alt,
   width = 1536,
   height = 1024,
   priority = false,
+  onOpen,
 }) => (
-  <Image
-    src={`/cassetica/${name}.jpg`}
-    alt={alt}
-    width={width}
-    height={height}
-    priority={priority}
-    className="w-full h-auto"
-  />
+  <button
+    type="button"
+    onClick={() => onOpen(name)}
+    aria-label={alt}
+    className="block w-full cursor-zoom-in"
+  >
+    <Image
+      src={`/cassetica/${name}.jpg`}
+      alt={alt}
+      width={width}
+      height={height}
+      priority={priority}
+      className="w-full h-auto"
+    />
+  </button>
 );
 
 Photo.propTypes = {
@@ -37,9 +52,10 @@ Photo.propTypes = {
   width: PropTypes.number,
   height: PropTypes.number,
   priority: PropTypes.bool,
+  onOpen: PropTypes.func.isRequired,
 };
 
-const Manifesto = ({ id, title, body }) => (
+const Manifesto = ({ id, title, body, inline = false }) => (
   <section
     id={id}
     className="grid gap-4 py-6 md:py-8 md:gap-6 md:grid-cols-[1fr_1.4fr]"
@@ -48,12 +64,20 @@ const Manifesto = ({ id, title, body }) => (
       {title}
     </h2>
     <div>
-      {body.map((paragraph) => (
+      {body.map((item) => (
         <p
-          key={paragraph}
+          key={item.title || item}
           className="mb-3 leading-[1.13] tracking-[-.035em] text-lg md:text-2xl"
         >
-          {paragraph}
+          {item.title ? (
+            <>
+              <strong className="font-extrabold">{item.title}</strong>
+              {inline ? ' ' : <br />}
+              {item.text}
+            </>
+          ) : (
+            item
+          )}
         </p>
       ))}
     </div>
@@ -63,12 +87,24 @@ const Manifesto = ({ id, title, body }) => (
 Manifesto.propTypes = {
   id: PropTypes.string.isRequired,
   title: PropTypes.string.isRequired,
-  body: PropTypes.arrayOf(PropTypes.string).isRequired,
+  body: PropTypes.arrayOf(
+    PropTypes.oneOfType([
+      PropTypes.string,
+      PropTypes.shape({ title: PropTypes.string, text: PropTypes.string }),
+    ])
+  ).isRequired,
+  inline: PropTypes.bool,
 };
 
 const Cassetica = ({ gated = false }) => {
   const { t } = useTranslation('cassetica');
   const list = (key) => t(key, {}, { returnObjects: true });
+  const [index, setIndex] = useState(-1);
+  const open = (name) => setIndex(PHOTOS.indexOf(name));
+  const slides = PHOTOS.map((name) => ({
+    src: `/cassetica/${name}.jpg`,
+    alt: t(`photos.${name.replace('-', '_')}_alt`),
+  }));
 
   return (
     <Layout
@@ -81,7 +117,6 @@ const Cassetica = ({ gated = false }) => {
       className="bg-white text-[#101010] font-[Arial,Helvetica,sans-serif]"
     >
       {gated && <CasseticaRegister />}
-      <CasseticaCodeToast />
       <div className="w-full max-w-[1440px] mx-auto p-[clamp(16px,3vw,44px)]">
         {/* Not a <header>: the 83s global header styles would paint it black. */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-5 md:mb-6">
@@ -118,7 +153,12 @@ const Cassetica = ({ gated = false }) => {
         </section>
 
         <figure id="producto">
-          <Photo name="front" alt={t('photos.front_alt')} priority />
+          <Photo
+            onOpen={open}
+            name="front"
+            alt={t('photos.front_alt')}
+            priority
+          />
         </figure>
 
         <FadeIn>
@@ -138,20 +178,46 @@ const Cassetica = ({ gated = false }) => {
 
         <FadeIn>
           <section className="grid gap-1.5 md:gap-2 md:grid-cols-2">
-            <Photo name="both-sides" alt={t('photos.both_sides_alt')} />
-            <Photo name="rear" alt={t('photos.rear_alt')} />
+            <Photo
+              onOpen={open}
+              name="both-sides"
+              alt={t('photos.both_sides_alt')}
+            />
+            <Photo onOpen={open} name="rear" alt={t('photos.rear_alt')} />
           </section>
         </FadeIn>
 
         <FadeIn>
-          <figure className="mt-1.5 md:mt-2">
-            <Photo name="cassettes" alt={t('photos.cassettes_alt')} />
-          </figure>
+          <Manifesto
+            id="modalidades"
+            title={t('modes.title')}
+            body={list('modes.body')}
+          />
         </FadeIn>
 
         <FadeIn>
           <figure className="mt-1.5 md:mt-2">
             <Photo
+              onOpen={open}
+              name="cassettes"
+              alt={t('photos.cassettes_alt')}
+            />
+          </figure>
+        </FadeIn>
+
+        <FadeIn>
+          <Manifesto
+            id="experiencia"
+            title={t('experience.title')}
+            body={list('experience.body')}
+            inline
+          />
+        </FadeIn>
+
+        <FadeIn>
+          <figure className="mt-1.5 md:mt-2">
+            <Photo
+              onOpen={open}
               name="display"
               alt={t('photos.display_alt')}
               width={1440}
@@ -162,7 +228,7 @@ const Cassetica = ({ gated = false }) => {
 
         <FadeIn>
           <figure className="mt-1.5 md:mt-2">
-            <Photo name="stack" alt={t('photos.stack_alt')} />
+            <Photo onOpen={open} name="stack" alt={t('photos.stack_alt')} />
           </figure>
         </FadeIn>
 
@@ -171,6 +237,14 @@ const Cassetica = ({ gated = false }) => {
             id="partnerships"
             title={t('partnerships.title')}
             body={list('partnerships.body')}
+          />
+        </FadeIn>
+
+        <FadeIn>
+          <Manifesto
+            id="curatoria"
+            title={t('difference.title')}
+            body={list('difference.body')}
           />
         </FadeIn>
 
@@ -186,9 +260,19 @@ const Cassetica = ({ gated = false }) => {
         </FadeIn>
 
         <footer className="px-3 py-5 mt-2 font-black text-white leading-[.9] tracking-[-.075em] bg-[#111] text-3xl md:text-5xl md:px-5 md:py-6">
-          MUSIC × MUSIC.
+          MUSIC FOR MUSIC.
+          <p className="mt-3 font-normal leading-tight tracking-normal text-xs md:text-sm">
+            {t('footer.credit')}
+          </p>
         </footer>
       </div>
+      <Lightbox
+        open={index >= 0}
+        index={index}
+        close={() => setIndex(-1)}
+        slides={slides}
+        plugins={[Thumbnails]}
+      />
     </Layout>
   );
 };

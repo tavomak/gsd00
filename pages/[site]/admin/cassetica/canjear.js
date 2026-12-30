@@ -5,27 +5,32 @@ import PropTypes from 'prop-types';
 import useTranslation from 'next-translate/useTranslation';
 import { FaXmark } from 'react-icons/fa6';
 import { adminPage } from '@/utils/cassetica/adminPage';
-import { allStores, detailByCode } from '@/utils/cassetica/adminData';
+import {
+  allBenefits,
+  allStores,
+  detailByCode,
+} from '@/utils/cassetica/adminData';
 import { CODE_RE } from '@/utils/cassetica/helpers';
 import AdminLayout from '@/components/Templates/AdminLayout';
 import AdminDetail from '@/components/Molecules/AdminDetail';
 import Button from '@/components/Atoms/Button';
 import { CARD, FIELD } from '@/components/Atoms/AdminUi';
 
-// Store staff's only screen (super admins use it too): find a code, redeem it.
-// The QR in the code email opens it with ?q=CODE.
+// Store staff's only screen (super admins use it too): find a code, take the cassette back and
+// hand over a benefit. The QR in the code email opens it with ?q=CODE.
 export const getServerSideProps = adminPage(async ({ query }) => {
   const q = String(query.q || '')
     .trim()
     .toUpperCase();
-  const [[found], stores] = await Promise.all([
+  const [[found], stores, benefits] = await Promise.all([
     CODE_RE.test(q) ? detailByCode(q) : [],
     allStores(),
+    allBenefits(),
   ]);
-  return { q, found: found || null, stores };
+  return { q, found: found || null, stores, benefits };
 });
 
-const Redeem = ({ admin, loadError, q, found, stores }) => {
+const Redeem = ({ admin, loadError, q, found, stores, benefits }) => {
   const { t } = useTranslation('admin');
   const router = useRouter();
   const input = useRef(null);
@@ -100,6 +105,7 @@ const Redeem = ({ admin, loadError, q, found, stores }) => {
             detail={found}
             onChanged={reload}
             stores={stores}
+            benefits={benefits}
             isSuper={isSuper}
             ownStoreId={isSuper ? null : admin.store_id}
           />
@@ -124,6 +130,7 @@ Redeem.propTypes = {
   q: PropTypes.string,
   found: PropTypes.shape({}),
   stores: PropTypes.arrayOf(PropTypes.shape({})),
+  benefits: PropTypes.arrayOf(PropTypes.shape({})),
 };
 
 export default Redeem;

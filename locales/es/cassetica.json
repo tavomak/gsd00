@@ -1,17 +1,17 @@
 {
   "seo": {
     "title": "CASSÉTICA® — Analog Currency",
-    "description": "Somos diseño independiente de cultura musical."
+    "description": "La música como valor y moneda. Transformamos formatos físicos existentes en nuevas oportunidades de descubrimiento musical."
   },
   "nav": {
     "concept": "CONCEPTO",
     "product": "V.1",
-    "partnerships": "PARTNERSHIPS"
+    "partnerships": "VALOR"
   },
   "hero": {
     "title": "ANALOG\nCURRENCY.",
-    "credit": "VINYL CREDITS.",
-    "body": "Somos diseño independiente de cultura musical."
+    "credit": "La música como valor y moneda.",
+    "body": "Transformamos formatos físicos existentes en nuevas oportunidades de descubrimiento musical."
   },
   "photos": {
     "front_alt": "Cassette y caja CASSÉTICA, vista frontal",
@@ -23,22 +23,77 @@
     "stack_alt": "Cassettes CASSÉTICA apilados en un exhibidor de acrílico"
   },
   "concept": {
-    "title": "Creamos valor\nanalógico.",
+    "title": "Una nueva\nmoneda musical.",
     "body": [
-      "Apostamos por la reutilización y la circularidad de los formatos físicos.",
-      "Transformamos cassettes en crédito para nuevos vinilos, generando un nuevo modelo de intercambio musical."
+      "Cassettes reciclados convertidos en gift cards físicas canjeables por vinilos individuales o packs.",
+      "Cada tienda define su oferta, las condiciones de canje y la selección musical según sus intereses comerciales y curatoriales."
+    ]
+  },
+  "modes": {
+    "title": "Tres\nmodalidades.",
+    "body": [
+      {
+        "title": "01 Recuperación de inventario",
+        "text": "Discos de calidad musical con baja rotación comercial."
+      },
+      {
+        "title": "02 Selección comercial",
+        "text": "Discos de demanda regular o neutra, elegidos por la tienda."
+      },
+      {
+        "title": "03 Modelo mixto",
+        "text": "Combinación de diferentes niveles de demanda en una propuesta atractiva."
+      }
+    ]
+  },
+  "experience": {
+    "title": "Del cassette\nal vinilo.",
+    "body": [
+      {
+        "title": "01",
+        "text": "Adquirir la gift card física."
+      },
+      {
+        "title": "02",
+        "text": "Descubrir las opciones de canje disponibles."
+      },
+      {
+        "title": "03",
+        "text": "Canjear por un disco individual o un pack, según la oferta de la tienda."
+      }
     ]
   },
   "partnerships": {
-    "title": "GLOBAL\nRECORD STORES.",
+    "title": "Valor en ambas\ndirecciones.",
     "body": [
-      "Colaboramos con las mejores disquerías independientes de todo el mundo para que puedas acceder a tus Vinyl Credits y descubrir, elegir y disfrutar la música que más te gusta.",
-      "Queremos que la música nunca deje de sonar, estés donde estés."
+      {
+        "title": "Para el consumidor",
+        "text": "Descubrimiento musical, selección curatorial y un objeto físico coleccionable."
+      },
+      {
+        "title": "Para la vinilería",
+        "text": "Activación de inventario, nuevas oportunidades de venta y captación de consumidores."
+      },
+      {
+        "title": "Para ambos",
+        "text": "Una experiencia circular que conecta formatos analógicos."
+      }
     ]
+  },
+  "difference": {
+    "title": "La curatoría\nes el valor.",
+    "body": [
+      "El cassette es la moneda.",
+      "El vinilo es la recompensa.",
+      "No se trata solo de recuperar discos: se trata de crear nuevas formas de hacer circular la música."
+    ]
+  },
+  "footer": {
+    "credit": "Concepto y desarrollo: Gonzalo Saavedra Duval / 83S"
   },
   "register": {
     "title": "Tu crédito te espera.",
-    "intro": "Regístrate, confirma tu email y recibe tu código de descuento para vinilos.",
+    "intro": "Regístrate y te enviaremos por email tu código CASSÉTICA. Llévalo con el cassette a una tienda participante y recibe tu beneficio.",
     "name": "Nombre",
     "name_error": "Escribe tu nombre.",
     "email": "Email",
@@ -50,20 +105,39 @@
     "privacy_error": "Debes aceptar la política de privacidad.",
     "marketing": "Quiero recibir novedades de CASSÉTICA (opcional).",
     "submit": "Recibir mi código",
-    "error": "No pudimos completar el registro. Revisa los datos e inténtalo de nuevo.",
+    "error": "No pudimos completar el registro. Inténtalo de nuevo en unos minutos.",
     "sent_title": "Revisa tu correo.",
-    "sent_text": "Te enviamos un enlace para confirmar tu email. Al abrirlo verás tu código de descuento.",
-    "see_landing": "Ver CASSÉTICA"
+    "sent_text": "Enviamos tu código a {{email}}. Llévalo junto con el cassette a una tienda participante.",
+    "see_landing": "Ver CASSÉTICA",
+    "error_invalid": "Revisa los datos. Si el problema sigue, vuelve a escanear el QR del cassette.",
+    "error_captcha": "No pudimos comprobar que no eres un robot. Vuelve a marcar la verificación.",
+    "error_captcha_load": "No se pudo cargar la verificación anti-robots. Desactiva el bloqueador de anuncios o prueba con otro navegador.",
+    "error_email": "No pudimos enviar el correo. Revisa tu email e inténtalo de nuevo.",
+    "sent_spam": "¿No lo ves? Revisa la carpeta de spam o promociones.",
+    "resend": "Reenviar el correo",
+    "resend_wait": "Reenviar en {{n}} s",
+    "resent": "Te lo enviamos de nuevo.",
+    "edit_email": "Corregir el email"
   },
   "code": {
     "copy": "Copiar código",
-    "copied": "¡Copiado!",
-    "soldout": "Email confirmado, pero los códigos de esta edición se agotaron. Te avisaremos si hay nuevos.",
-    "invalid": "El enlace no es válido o caducó. Vuelve a escanear el QR para recibir uno nuevo.",
-    "error": "Algo salió mal. Inténtalo de nuevo en unos minutos."
+    "copied": "¡Copiado!"
   },
-  "toast": {
-    "title": "Tu código CASSÉTICA · {{value}}",
-    "hint": "Preséntalo en una disquería participante. También te lo enviamos por email con un QR."
+  "page": {
+    "title": "Tu código CASSÉTICA",
+    "hello": "Hola, {{name}}.",
+    "code": "Tu código",
+    "qr_alt": "Código QR de {{code}}",
+    "how_title": "Cómo canjearlo",
+    "how": [
+      "Lleva el cassette a una de las tiendas de abajo.",
+      "Enseña este QR o di tu código en la caja.",
+      "La tienda recoge el cassette y te entrega tu beneficio en el momento."
+    ],
+    "stores_title": "Tiendas participantes",
+    "used": "Canjeado el {{date}} en {{store}}",
+    "again": "¿Tienes otro cassette? Escanea su QR y recibirás un código nuevo.",
+    "invalid_title": "Enlace no válido",
+    "invalid_text": "Este enlace no es válido o caducó. Busca el correo más reciente con tu código, o vuelve a escanear el QR del cassette."
   }
 }

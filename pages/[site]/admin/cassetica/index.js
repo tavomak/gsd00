@@ -7,37 +7,37 @@ import { adminPage } from '@/utils/cassetica/adminPage';
 import AdminLayout from '@/components/Templates/AdminLayout';
 import { CARD } from '@/components/Atoms/AdminUi';
 
-// Warn when the pool is about to run out (new registrations would get no code).
-const LOW_POOL = 5;
 const REG = '/admin/cassetica/registros';
+const BENEFITS = '/admin/cassetica/beneficios';
 
-// CASSÉTICA summary (super only): what needs attention, the pilot funnel, stores, last redemptions.
+// CASSÉTICA summary (super only): what needs attention, codes, redemptions by store and by
+// benefit, last redemptions.
 export const getServerSideProps = adminPage(
   async () => {
-    const [[people], [codes], stores, recent] = await Promise.all([
+    const [[totals], stores, byBenefit, recent] = await Promise.all([
       sql`
-        select count(*)::int as registered,
-               count(u.verified_at)::int as verified,
-               count(*) filter (where u.verified_at is null
-                                  and u.created_at < now() - interval '24 hours')::int as stale,
-               count(*) filter (where u.verified_at is not null and c.id is null)::int as no_code
-        from users u left join codes c on c.user_id = u.id`,
-      sql`
-        select count(*)::int as total, count(user_id)::int as assigned,
-               count(used_at)::int as used
-        from codes`,
+        select (select count(*) from users)::int as people,
+               (select count(*) from users u where exists
+                  (select 1 from codes c where c.user_id = u.id and c.used_at is not null)
+               )::int as returning_people,
+               (select count(*) from codes where used_at is null)::int as pending,
+               (select count(*) from codes where used_at is not null)::int as used,
+               (select count(*) from benefits where active)::int as active_benefits`,
       sql`
         select s.id, s.name, s.city,
                (select count(*) from codes c where c.used_store_id = s.id)::int as used,
                (select count(*) from admins a where a.store_id = s.id)::int as staff
         from stores s order by used desc, s.name`,
       sql`
-        select c.code, c.used_at, s.name as store, u.id as user_id, u.name
+        select benefit_name as name, count(*)::int as used from codes
+        where used_at is not null group by benefit_name order by used desc, name`,
+      sql`
+        select c.code, c.used_at, c.benefit_name, s.name as store, u.id as user_id, u.name
         from codes c join users u on u.id = c.user_id
         left join stores s on s.id = c.used_store_id
         where c.used_at is not null order by c.used_at desc limit 5`,
     ]);
-    return { people, codes, stores, recent };
+    return { totals, stores, byBenefit, recent };
   },
   { superOnly: true }
 );
@@ -58,27 +58,15 @@ Bar.propTypes = {
 
 const H3 = 'text-sm font-bold uppercase text-primary-color';
 
-const Summary = ({ admin, loadError, people, codes, stores, recent }) => {
+const Summary = ({ admin, loadError, totals, stores, byBenefit, recent }) => {
   const { t, lang } = useTranslation('admin');
-  if (loadError || !people)
+  if (loadError || !totals)
     return <AdminLayout admin={admin} title={t('nav_summary')} loadError />;
 
-  const free = codes.total - codes.assigned;
   const pending = [];
-  if (free === 0)
-    pending.push([t('pending_soldout'), '/admin/cassetica/codigos']);
-  else if (free < LOW_POOL)
-    pending.push([t('pending_low', { n: free }), '/admin/cassetica/codigos']);
-  if (people.stale)
-    pending.push([
-      t('pending_unverified', { n: people.stale }),
-      `${REG}?estado=sin_verificar`,
-    ]);
-  if (people.no_code)
-    pending.push([
-      t('pending_no_code', { n: people.no_code }),
-      `${REG}?estado=sin_codigo`,
-    ]);
+  if (!totals.active_benefits)
+    pending.push([t('pending_no_benefits'), BENEFITS]);
+  if (!stores.length) pending.push([t('no_stores'), '/admin/tiendas']);
   stores
     .filter((s) => !s.staff)
     .forEach((s) =>
@@ -89,22 +77,17 @@ const Summary = ({ admin, loadError, people, codes, stores, recent }) => {
     );
 
   const cards = [
-    ['card_free', free, 'card_free_help', '/admin/cassetica/codigos'],
+    ['card_people', totals.people, 'card_people_help', REG],
     [
       'card_pending',
-      codes.assigned - codes.used,
+      totals.pending,
       'card_pending_help',
       `${REG}?estado=pendiente`,
     ],
-    ['card_used', codes.used, 'card_used_help', `${REG}?estado=canjeado`],
-  ];
-  const funnel = [
-    ['funnel_registered', people.registered, REG],
-    ['funnel_verified', people.verified, `${REG}?estado=verificado`],
-    ['funnel_with_code', codes.assigned, `${REG}?estado=con_codigo`],
-    ['funnel_redeemed', codes.used, `${REG}?estado=canjeado`],
+    ['card_used', totals.used, 'card_used_help', `${REG}?estado=canjeado`],
   ];
   const maxStore = Math.max(1, ...stores.map((s) => s.used));
+  const maxBenefit = Math.max(1, ...byBenefit.map((b) => b.used));
 
   return (
     <AdminLayout admin={admin} title={t('nav_summary')}>
@@ -159,25 +142,34 @@ const Summary = ({ admin, loadError, people, codes, stores, recent }) => {
         </section>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <section className={CARD} aria-labelledby="funnel-title">
-            <h3 id="funnel-title" className={H3}>
-              {t('funnel_title')}
+          <section className={CARD} aria-labelledby="benefits-title">
+            <h3 id="benefits-title" className={`${H3} mb-4`}>
+              {t('by_benefit_title')}
             </h3>
-            <p className="mb-4 text-xs text-white/70">{t('funnel_help')}</p>
-            <ul className="space-y-1">
-              {funnel.map(([label, n, href]) => (
-                <li key={label}>
-                  <Link
-                    href={href}
-                    className="grid items-center gap-3 px-2 -mx-2 text-sm rounded-md grid-cols-[8.5rem_1fr_3rem] min-h-11 hover:bg-white/5"
+            {byBenefit.length === 0 ? (
+              <p className="text-sm text-white/70">{t('no_redemptions')}</p>
+            ) : (
+              <ul className="space-y-1">
+                {byBenefit.map((b) => (
+                  <li
+                    key={b.name}
+                    className="grid items-center gap-3 text-sm grid-cols-[8.5rem_1fr_3rem] min-h-11"
                   >
-                    <span>{t(label)}</span>
-                    <Bar n={n} of={people.registered} />
-                    <span className="text-right tabular-nums">{n}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                    <span className="truncate" title={b.name}>
+                      {b.name}
+                    </span>
+                    <Bar n={b.used} of={maxBenefit} />
+                    <span className="text-right tabular-nums">{b.used}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-3 text-xs text-white/70">
+              {t('returning_people', {
+                n: totals.returning_people,
+                total: totals.people,
+              })}
+            </p>
           </section>
 
           <section className={CARD} aria-labelledby="stores-title">
@@ -239,7 +231,7 @@ const Summary = ({ admin, loadError, people, codes, stores, recent }) => {
                   >
                     <span className="min-w-0">
                       <span className="font-bold">{r.name}</span>
-                      <span className="text-white/70"> · {r.code}</span>
+                      <span className="text-white/70"> · {r.benefit_name}</span>
                     </span>
                     <span className="text-xs text-white/70 tabular-nums">
                       {new Date(r.used_at).toLocaleString(lang)} · {r.store}
@@ -258,18 +250,15 @@ const Summary = ({ admin, loadError, people, codes, stores, recent }) => {
 Summary.propTypes = {
   admin: PropTypes.shape({}),
   loadError: PropTypes.bool,
-  people: PropTypes.shape({
-    registered: PropTypes.number,
-    verified: PropTypes.number,
-    stale: PropTypes.number,
-    no_code: PropTypes.number,
-  }),
-  codes: PropTypes.shape({
-    total: PropTypes.number,
-    assigned: PropTypes.number,
+  totals: PropTypes.shape({
+    people: PropTypes.number,
+    returning_people: PropTypes.number,
+    pending: PropTypes.number,
     used: PropTypes.number,
+    active_benefits: PropTypes.number,
   }),
   stores: PropTypes.arrayOf(PropTypes.shape({})),
+  byBenefit: PropTypes.arrayOf(PropTypes.shape({})),
   recent: PropTypes.arrayOf(PropTypes.shape({})),
 };
 

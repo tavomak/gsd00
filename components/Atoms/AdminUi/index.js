@@ -75,13 +75,10 @@ export const matches = (row, query) => {
 };
 
 // Registration filters (?estado= on /admin/cassetica/registros; the summary links to them).
+// r.code = active code (not redeemed yet); r.redeemed = cassettes returned so far.
 export const REG_STATES = {
-  sin_verificar: (r) => !r.verified_at,
-  verificado: (r) => Boolean(r.verified_at),
-  con_codigo: (r) => Boolean(r.code),
-  pendiente: (r) => Boolean(r.code && !r.used_at),
-  canjeado: (r) => Boolean(r.used_at),
-  sin_codigo: (r) => Boolean(r.verified_at && !r.code),
+  pendiente: (r) => Boolean(r.code),
+  canjeado: (r) => r.redeemed > 0,
 };
 
 // Live filter box for a list (label visible, clear button).
@@ -165,12 +162,13 @@ export function useAdminAction(errors = [], prefix = 'err_') {
   return { run, busy, error, clearError: () => setError(null) };
 }
 
-// Branded replacement for window.confirm: `await confirm(message, actionLabel)` → true/false.
+// Branded replacement for window.confirm: `await confirm(message, actionLabel, danger)` → bool.
+// danger=false for a positive action (e.g. redeem): primary button instead of red.
 // Render `dialog` once in the component. Cancel is first, so it gets the initial focus.
 export function useConfirm() {
   const { t } = useTranslation('admin');
   const ref = useRef(null);
-  const [ask, setAsk] = useState(null); // { message, label, resolve }
+  const [ask, setAsk] = useState(null); // { message, label, danger, resolve }
 
   useEffect(() => {
     if (ask && !ref.current?.open) ref.current?.showModal();
@@ -181,9 +179,9 @@ export function useConfirm() {
     setAsk(null);
     ref.current?.close();
   };
-  const confirm = (message, label) =>
+  const confirm = (message, label, danger = true) =>
     new Promise((resolve) => {
-      setAsk({ message, label, resolve });
+      setAsk({ message, label, danger, resolve });
     });
 
   const dialog = (
@@ -210,7 +208,7 @@ export function useConfirm() {
             </Button>
             <Button
               onClick={() => done(true)}
-              className="justify-center flex-1 btn btn-danger"
+              className={`justify-center flex-1 btn ${ask.danger ? 'btn-danger' : 'btn-primary active'}`}
             >
               {ask.label}
             </Button>

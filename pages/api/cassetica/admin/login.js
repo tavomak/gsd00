@@ -4,7 +4,11 @@ import { digest, signToken } from '@/utils/cassetica/token';
 import { sendAdminCode } from '@/utils/cassetica/email';
 import { localePrefix } from '@/utils/cassetica/helpers';
 import { ADMIN_PATH } from '@/utils/cassetica/adminPage';
-import { SESSION_TTL, sessionCookie } from '@/utils/cassetica/session';
+import {
+  SESSION_TTL,
+  STORE_SESSION_TTL,
+  sessionCookie,
+} from '@/utils/cassetica/session';
 
 const CODE_TTL_MIN = 10;
 const MAX_ATTEMPTS = 5;
@@ -78,14 +82,13 @@ export default async function handler(req, res) {
 
   // Valid: single use, and the email must still be an admin.
   await sql`delete from admin_codes where email = ${email}`;
-  const [admin] = await sql`select email from admins where email = ${email}`;
+  const [admin] =
+    await sql`select email, role from admins where email = ${email}`;
   if (!admin) return res.status(401).json({ error: 'code_expired' });
+  const ttl = admin.role === 'store' ? STORE_SESSION_TTL : SESSION_TTL;
   res.setHeader(
     'Set-Cookie',
-    sessionCookie(
-      signToken({ a: email, k: 'session' }, SESSION_TTL),
-      SESSION_TTL
-    )
+    sessionCookie(signToken({ a: email, k: 'session' }, ttl), ttl)
   );
   // next: the /admin page that sent them to log in (validated: never off-site).
   const next = ADMIN_PATH.test(body.next || '') ? body.next : '/admin';

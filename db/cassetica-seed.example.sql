@@ -9,8 +9,7 @@ insert into admins (email, role, store_id) values
   ('admin@example.com', 'super', null),
   ('staff@example.com', 'store', (select id from stores where name = 'Disquería Ejemplo'));
 
--- 3. Code pool: one insert per value. Codes are handed out by ascending id (insertion order),
---    unless the assignment query in pages/[site]/cassetica/codigo.js is switched to random().
-insert into codes (code, discount_value, discount_unit)
-select 'CASS-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 6)), 20, '%'
-from generate_series(1, 50);
+-- 3. Benefits catalogue (also editable in /admin/cassetica/beneficios).
+insert into benefits (name, description) values
+  ('Vinilo de regalo', 'Elige un vinilo de la selección CASSÉTICA de la tienda.'),
+  ('20% en caja', 'Descuento del 20% en tu compra de hoy.');

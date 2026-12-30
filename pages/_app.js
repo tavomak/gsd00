@@ -9,8 +9,13 @@ import 'react-toastify/dist/ReactToastify.css';
 import '@/styles/main.css';
 
 function App({ Component, pageProps }) {
-  // /admin is an internal tool: no cookie banner or analytics (its URLs carry discount codes).
-  const tracking = !useRouter().pathname.startsWith('/[site]/admin');
+  // No cookie banner or analytics on /admin (internal tool) or the code page: their URLs
+  // carry codes and signed tokens.
+  const { pathname } = useRouter();
+  const tracking = !(
+    pathname.startsWith('/[site]/admin') ||
+    pathname === '/[site]/cassetica/codigo'
+  );
   return (
     <SiteProvider initialSite={pageProps.siteKey}>
       <style jsx global>
