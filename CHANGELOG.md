@@ -1,3 +1,10 @@
+# [1.9.0](https://github.com/tavomak/gsd00/compare/v1.8.2...v1.9.0) (2026-12-30)
+
+
+### Features
+
+* coontent changes ([8abfe3d](https://github.com/tavomak/gsd00/commit/8abfe3d5500197e6d3a4b26929886a4f3c501e96))
+
 ## [1.8.2](https://github.com/tavomak/gsd00/compare/v1.8.1...v1.8.2) (2026-12-08)
 
 
