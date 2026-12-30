@@ -3,9 +3,19 @@ import { useRouter } from 'next/router';
 import PropTypes from 'prop-types';
 import useTranslation from 'next-translate/useTranslation';
 import Button from '@/components/Atoms/Button';
-import { Badge, CARD, FIELD } from '@/components/Atoms/AdminUi';
+import {
+  Badge,
+  CARD,
+  ErrorNote,
+  FIELD,
+  LINK_BTN,
+  SearchBox,
+  matches,
+  useAdminAction,
+  useConfirm,
+} from '@/components/Atoms/AdminUi';
+import { History } from '@/components/Molecules/AdminDetail';
 import { formatDiscount } from '@/utils/cassetica/helpers';
-import useNotify from '@/hooks/useNotify';
 
 const H2 = 'text-sm font-bold uppercase text-primary-color';
 const UNITS = ['%', 'CLP', 'EUR', 'USD'];
@@ -48,40 +58,22 @@ ValueFields.propTypes = {
 
 // Pool of discount codes (super only): create in batch, edit or delete free ones.
 // Assigned codes are read-only here; they are managed from the registration dialog.
-const AdminCodes = ({ codes, query, matches }) => {
+const AdminCodes = ({ codes }) => {
   const { t, lang } = useTranslation('admin');
   const router = useRouter();
-  const [notification] = useNotify();
-  const [busy, setBusy] = useState('');
+  const { run, busy, error } = useAdminAction(ERRORS, 'codes_err_');
+  const [confirm, confirmDialog] = useConfirm();
   const [batch, setBatch] = useState({ count: '', value: '', unit: '%' });
   const [editing, setEditing] = useState(null); // { code, value, unit }
+  const [query, setQuery] = useState('');
 
   const visible = codes.filter((c) => matches(c, query));
 
-  const call = async (key, body, success, done) => {
-    setBusy(key);
-    const res = await fetch('/api/cassetica/admin/update', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    }).catch(() => null);
-    const data = res ? await res.json().catch(() => ({})) : {};
-    setBusy('');
-    if (!res?.ok) {
-      notification(
-        'error',
-        t(
-          ERRORS.includes(data.error)
-            ? `codes_err_${data.error}`
-            : 'error_generic'
-        )
-      );
-      return;
-    }
-    notification('success', t(success, { n: data.created }));
-    done?.();
-    router.replace(router.asPath, undefined, { scroll: false });
-  };
+  const call = (key, body, success, done) =>
+    run(key, '/api/cassetica/admin/update', body, success, () => {
+      done?.();
+      router.replace(router.asPath, undefined, { scroll: false });
+    });
 
   const create = (e) => {
     e.preventDefault();
@@ -98,8 +90,8 @@ const AdminCodes = ({ codes, query, matches }) => {
       () => setEditing(null)
     );
   };
-  const remove = (code) =>
-    window.confirm(t('codes_confirm_delete', { code })) &&
+  const remove = async (code) =>
+    (await confirm(t('codes_confirm_delete', { code }), t('access_remove'))) &&
     call(`rm-${code}`, { action: 'delete_code', code }, 'codes_deleted');
 
   const status = (c) => {
@@ -109,14 +101,8 @@ const AdminCodes = ({ codes, query, matches }) => {
   };
 
   return (
-    <section className="mt-10">
-      <h2 className={`mb-4 ${H2}`}>
-        {t('codes_title')} (
-        {visible.length === codes.length
-          ? codes.length
-          : t('filtered_count', { n: visible.length, total: codes.length })}
-        )
-      </h2>
+    <section>
+      {confirmDialog}
 
       <form onSubmit={create} className={`${CARD} mb-4 space-y-3`}>
         <p className={H2}>{t('codes_generate')}</p>
@@ -146,9 +132,23 @@ const AdminCodes = ({ codes, query, matches }) => {
             {t('codes_generate_button')}
           </Button>
         </div>
-        <p className="text-xs text-white/50">{t('codes_generate_hint')}</p>
+        <ErrorNote error={error} ids={['create']} />
+        <p className="text-xs text-white/60">{t('codes_generate_hint')}</p>
       </form>
 
+      <SearchBox
+        id="codes-q"
+        label={t('search_label_super')}
+        value={query}
+        onChange={setQuery}
+      />
+      <h3 className={`mb-4 ${H2}`}>
+        {t('codes_title')} (
+        {visible.length === codes.length
+          ? codes.length
+          : t('filtered_count', { n: visible.length, total: codes.length })}
+        )
+      </h3>
       <ul className="grid gap-2 md:grid-cols-2">
         {visible.map((c) => {
           const [label, on] = status(c);
@@ -171,7 +171,7 @@ const AdminCodes = ({ codes, query, matches }) => {
               </div>
 
               {free && editing?.code !== c.code && (
-                <div className="flex gap-4 mt-3 text-xs uppercase">
+                <div className="flex gap-4 mt-1">
                   <button
                     type="button"
                     onClick={() =>
@@ -181,7 +181,7 @@ const AdminCodes = ({ codes, query, matches }) => {
                         unit: c.discount_unit,
                       })
                     }
-                    className="underline hover:text-primary-color"
+                    className={LINK_BTN}
                   >
                     {t('edit')}
                   </button>
@@ -189,7 +189,7 @@ const AdminCodes = ({ codes, query, matches }) => {
                     type="button"
                     disabled={busy === `rm-${c.code}`}
                     onClick={() => remove(c.code)}
-                    className="underline hover:text-primary-color"
+                    className={`${LINK_BTN} text-red-300 hover:!text-red-400`}
                   >
                     {t('access_remove')}
                   </button>
@@ -221,18 +221,23 @@ const AdminCodes = ({ codes, query, matches }) => {
                   </Button>
                 </form>
               )}
+              <ErrorNote
+                error={error}
+                ids={[`save-${c.code}`, `rm-${c.code}`]}
+              />
             </li>
           );
         })}
       </ul>
+      <div className="mt-4">
+        <History query="pool=1" stores={[]} title={t('history_pool')} />
+      </div>
     </section>
   );
 };
 
 AdminCodes.propTypes = {
   codes: PropTypes.arrayOf(PropTypes.shape({})).isRequired,
-  query: PropTypes.string.isRequired,
-  matches: PropTypes.func.isRequired,
 };
 
 export default AdminCodes;

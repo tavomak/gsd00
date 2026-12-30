@@ -1,7 +1,11 @@
 import sql from '@/utils/cassetica/db';
 import { getAdmin } from '@/utils/cassetica/session';
 import { assignCode, logChanges, newCodeString } from '@/utils/cassetica/codes';
-import { sendCode, unsubscribeContact } from '@/utils/cassetica/email';
+import {
+  addToSegment,
+  sendCode,
+  unsubscribeContact,
+} from '@/utils/cassetica/email';
 import { formatDiscount, siteOrigin } from '@/utils/cassetica/helpers';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -49,50 +53,89 @@ async function save(admin, body, res) {
     ['verified', Boolean(user.verified_at), Boolean(verifiedAt)],
     ['marketing', Boolean(user.marketing_consent_at), Boolean(marketingAt)],
   ]);
-  if (user.marketing_consent_at && !marketingAt)
+  // Resend contacts are keyed by email: a new email moves the contact, a removed opt-in drops it.
+  const emailChanged = email !== user.email;
+  if (user.marketing_consent_at && (!marketingAt || emailChanged))
     await unsubscribeContact(user.email);
+  if (marketingAt && emailChanged) await addToSegment(email, name);
   return res.status(200).json({ ok: true, user: updated });
 }
 
-// Store staff always redeem for their own store; super admins pick it. One statement:
-// a code can never be marked used twice.
+// Store staff act only for their own store (redeem, and fix/undo only their own redemptions);
+// super admins pick the store. null = any store.
+const ownStore = (admin) => (admin.role === 'store' ? admin.store_id : null);
+
+// Timestamps logged as ISO strings, same as logChanges does in JS.
+// Each action below updates the code and writes its audit rows in ONE statement (data-modifying
+// CTE): both happen or neither, and the guards in WHERE make concurrent calls safe.
+
 async function redeem(admin, body, code, res) {
-  const storeId =
-    admin.role === 'store' ? admin.store_id : Number(body.storeId);
+  const storeId = ownStore(admin) ?? Number(body.storeId);
   if (!code || !Number.isInteger(storeId)) return fail(res, 422, 'invalid');
+  const now = new Date();
   const [row] = await sql`
-    update codes set used_at = now(), used_store_id = ${storeId}, used_by = ${admin.email}
-    where code = ${code} and user_id is not null and used_at is null
-      and exists (select 1 from stores where id = ${storeId})
-    returning user_id, used_at`;
+    with r as (
+      update codes set used_at = ${now}::timestamptz, used_store_id = ${storeId},
+        used_by = ${admin.email}
+      where code = ${code} and user_id is not null and used_at is null
+        and exists (select 1 from stores where id = ${storeId})
+      returning user_id
+    ), log as (
+      insert into changes (admin_email, user_id, code, field, old_value, new_value)
+      select ${admin.email}::text, r.user_id, ${code}::text, f.field, null, f.val
+      from r, (values ('used_at', ${now.toISOString()}::text),
+                      ('used_store_id', ${String(storeId)}::text)) f(field, val)
+    )
+    select user_id from r`;
   if (!row) {
     const [current] = await sql`select used_at from codes where code = ${code}`;
     return current?.used_at
       ? fail(res, 409, 'used')
       : fail(res, 404, 'not_found');
   }
-  await logChanges(admin.email, row.user_id, code, [
-    ['used_at', null, row.used_at],
-    ['used_store_id', null, storeId],
-  ]);
   return res.status(200).json({ ok: true });
 }
 
+// Why a fix/undo matched nothing: unknown code, not redeemed, or another store's redemption.
+async function redeemedConflict(admin, code, res) {
+  const [row] =
+    await sql`select used_at, used_store_id from codes where code = ${code}`;
+  if (!row) return fail(res, 404, 'not_found');
+  if (!row.used_at) return fail(res, 409, 'not_used');
+  const own = ownStore(admin);
+  if (own !== null && row.used_store_id !== own)
+    return fail(res, 403, 'other_store');
+  return fail(res, 422, 'invalid');
+}
+
 async function undoRedeem(admin, code, res) {
-  const [row] = await sql`select * from codes where code = ${code}`;
-  if (!row?.used_at) return fail(res, 409, 'not_used');
-  await sql`update codes set used_at = null, used_store_id = null, used_by = null
-            where code = ${code}`;
-  await logChanges(admin.email, row.user_id, code, [
-    ['used_at', row.used_at, null],
-    ['used_store_id', row.used_store_id, null],
-  ]);
+  const own = ownStore(admin);
+  // FOR UPDATE: a concurrent undo waits, then sees the code no longer redeemed.
+  const [row] = await sql`
+    with o as (
+      select id, user_id, used_at, used_store_id from codes
+      where code = ${code} and used_at is not null
+        and (${own}::int is null or used_store_id = ${own}::int)
+      for update
+    ), u as (
+      update codes c set used_at = null, used_store_id = null, used_by = null
+      from o where c.id = o.id
+      returning o.user_id, o.used_at as old_at, o.used_store_id as old_store
+    ), log as (
+      insert into changes (admin_email, user_id, code, field, old_value, new_value)
+      select ${admin.email}::text, u.user_id, ${code}::text, f.field, f.old, null
+      from u cross join lateral (values
+        ('used_at', to_char(u.old_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')),
+        ('used_store_id', u.old_store::text)) f(field, old)
+    )
+    select user_id from u`;
+  if (!row) return redeemedConflict(admin, code, res);
   return res.status(200).json({ ok: true });
 }
 
 async function fixRedeem(admin, body, code, res) {
-  const storeId =
-    admin.role === 'store' ? admin.store_id : Number(body.storeId);
+  const own = ownStore(admin);
+  const storeId = own ?? Number(body.storeId);
   const usedAt = new Date(body.usedAt);
   if (
     !Number.isInteger(storeId) ||
@@ -100,17 +143,27 @@ async function fixRedeem(admin, body, code, res) {
     usedAt > new Date()
   )
     return fail(res, 422, 'invalid');
-  const [row] = await sql`select * from codes where code = ${code}`;
-  if (!row?.used_at) return fail(res, 409, 'not_used');
-  const [updated] = await sql`
-    update codes set used_at = ${usedAt}, used_store_id = ${storeId}
-    where code = ${code} and exists (select 1 from stores where id = ${storeId})
-    returning code`;
-  if (!updated) return fail(res, 422, 'invalid');
-  await logChanges(admin.email, row.user_id, code, [
-    ['used_at', row.used_at, usedAt],
-    ['used_store_id', row.used_store_id, storeId],
-  ]);
+  const [row] = await sql`
+    with o as (
+      select id, user_id, used_at, used_store_id from codes
+      where code = ${code} and used_at is not null
+        and (${own}::int is null or used_store_id = ${own}::int)
+      for update
+    ), u as (
+      update codes c set used_at = ${usedAt}::timestamptz, used_store_id = ${storeId}
+      from o where c.id = o.id and exists (select 1 from stores where id = ${storeId})
+      returning o.user_id, o.used_at as old_at, o.used_store_id as old_store
+    ), log as (
+      insert into changes (admin_email, user_id, code, field, old_value, new_value)
+      select ${admin.email}::text, u.user_id, ${code}::text, f.field, f.old, f.new
+      from u cross join lateral (values
+        ('used_at', to_char(u.old_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+                    ${usedAt.toISOString()}::text),
+        ('used_store_id', u.old_store::text, ${String(storeId)}::text)) f(field, old, new)
+      where f.old is distinct from f.new
+    )
+    select user_id from u`;
+  if (!row) return redeemedConflict(admin, code, res);
   return res.status(200).json({ ok: true });
 }
 
@@ -145,24 +198,35 @@ async function regenerate(admin, code, res, origin) {
   if (row.used_at) return fail(res, 409, 'used');
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const next = newCodeString();
+    let updated;
     try {
       // eslint-disable-next-line no-await-in-loop
-      await sql`update codes set code = ${next} where id = ${row.id}`;
-      // eslint-disable-next-line no-await-in-loop
-      await logChanges(admin.email, row.user_id, next, [['code', code, next]]);
-      if (row.email)
-        // eslint-disable-next-line no-await-in-loop
-        await sendCode(
-          row.email,
-          next,
-          formatDiscount(row.discount_value, row.discount_unit),
-          undefined,
-          origin
-        );
-      return res.status(200).json({ ok: true, code: next });
+      [updated] = await sql`
+        with u as (
+          update codes set code = ${next}
+          where id = ${row.id} and used_at is null returning user_id
+        ), log as (
+          insert into changes (admin_email, user_id, code, field, old_value, new_value)
+          select ${admin.email}::text, u.user_id, ${next}::text, 'code', ${code}::text,
+                 ${next}::text
+          from u
+        )
+        select user_id from u`;
     } catch (error) {
-      if (error.code !== UNIQUE_VIOLATION) throw error; // collision: try another string
+      if (error.code !== UNIQUE_VIOLATION) throw error;
+      continue; // collision: try another string
     }
+    if (!updated) return fail(res, 409, 'used'); // redeemed meanwhile
+    if (row.email)
+      // eslint-disable-next-line no-await-in-loop
+      await sendCode(
+        row.email,
+        next,
+        formatDiscount(row.discount_value, row.discount_unit),
+        undefined,
+        origin
+      );
+    return res.status(200).json({ ok: true, code: next });
   }
   return fail(res, 500, 'server');
 }
@@ -183,14 +247,17 @@ async function createCodes(admin, body, res) {
   if (!v || !Number.isInteger(count) || count < 1 || count > 500)
     return fail(res, 422, 'invalid');
   let created = 0;
-  // Random strings: retry the rare collision with an existing code.
-  for (let tries = 0; created < count && tries < count * 3; tries += 1) {
+  // One insert per round; a rare collision with an existing code is retried next round.
+  for (let round = 0; created < count && round < 3; round += 1) {
+    const batch = [
+      ...new Set(Array.from({ length: count - created }, newCodeString)),
+    ];
     // eslint-disable-next-line no-await-in-loop
-    const [row] = await sql`
+    const rows = await sql`
       insert into codes (code, discount_value, discount_unit)
-      values (${newCodeString()}, ${v.value}, ${v.unit})
+      select unnest(${batch}::text[]), ${v.value}::numeric, ${v.unit}::text
       on conflict (code) do nothing returning code`;
-    if (row) created += 1;
+    created += rows.length;
   }
   await logChanges(admin.email, null, null, [
     ['pool_created', null, `${created} × ${v.value} ${v.unit}`],
@@ -230,10 +297,17 @@ export default async function handler(req, res) {
   if (!admin) return fail(res, 401, 'auth');
 
   try {
+    // ?pool=1: changes not tied to a person (pool edits, exports), super only.
     if (req.method === 'GET') {
-      const history = await sql`
-        select at, admin_email, code, field, old_value, new_value from changes
-        where user_id = ${Number(req.query.userId)} order by at desc, id desc limit 50`;
+      const pool = Boolean(req.query.pool);
+      if (pool && admin.role !== 'super') return fail(res, 403, 'forbidden');
+      const history = pool
+        ? await sql`
+            select id, at, admin_email, code, field, old_value, new_value from changes
+            where user_id is null order by at desc, id desc limit 100`
+        : await sql`
+            select id, at, admin_email, code, field, old_value, new_value from changes
+            where user_id = ${Number(req.query.userId)} order by at desc, id desc limit 50`;
       return res.status(200).json({ history });
     }
     if (req.method !== 'POST') return res.status(405).end();

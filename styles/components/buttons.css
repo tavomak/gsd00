@@ -43,3 +43,14 @@
   --btn-border-color: none;
   color: var(--black);
 }
+
+/* Destructive actions (remove, delete, undo, regenerate): visually apart from primary ones. */
+.btn-danger {
+  --btn-color: #fca5a5;
+  --btn-border-color: #f87171;
+}
+.btn-danger:hover {
+  --btn-color: var(--black);
+  --btn-background-color: #f87171;
+  color: var(--black);
+}

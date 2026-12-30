@@ -1,5 +1,6 @@
 import sql from '@/utils/cassetica/db';
 import { getAdmin } from '@/utils/cassetica/session';
+import { logChanges } from '@/utils/cassetica/codes';
 
 const COLUMNS = [
   'name',
@@ -37,6 +38,8 @@ export default async function handler(req, res) {
     left join codes c on c.user_id = u.id
     left join stores s on s.id = c.used_store_id
     order by u.created_at`;
+  // A full personal-data download: leave a trace of who took it (GDPR accountability).
+  await logChanges(admin.email, null, null, [['export', null, rows.length]]);
 
   const csv = [COLUMNS, ...rows.map((r) => COLUMNS.map((k) => r[k]))]
     .map((r) => r.map(cell).join(','))
