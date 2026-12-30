@@ -105,6 +105,12 @@ const ImageGalleryCarousel = ({
     touchStart.current = null;
   };
 
+  // External links open in a new tab, like in the menu.
+  const openItem = (item) => {
+    if (item.external) window.open(item.href, '_blank', 'noopener,noreferrer');
+    else router.push(item.href);
+  };
+
   if (!items || items.length === 0) return null;
 
   const hasPrev = loop ? items.length > 1 : current > 0;
@@ -165,7 +171,7 @@ const ImageGalleryCarousel = ({
                     onImageClick(index);
                     return;
                   }
-                  if (item.href) router.push(item.href);
+                  if (item.href) openItem(item);
                 }}
               >
                 <Image
@@ -200,7 +206,7 @@ const ImageGalleryCarousel = ({
                             className="btn btn-primary w-fit"
                             onClick={(e) => {
                               e.stopPropagation();
-                              router.push(item.href);
+                              openItem(item);
                             }}
                           >
                             {t('view_project')}
@@ -286,6 +292,7 @@ ImageGalleryCarousel.propTypes = {
       alt: PropTypes.string.isRequired,
       title: PropTypes.string,
       href: PropTypes.string,
+      external: PropTypes.bool,
     })
   ).isRequired,
   autoplay: PropTypes.bool,

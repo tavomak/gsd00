@@ -62,3 +62,17 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* react-toastify on 83s brand (theme 'colored' in hooks/useNotify) */
+:root {
+  --toastify-font-family: var(--primary-font);
+  --toastify-color-success: var(--primary-color);
+  --toastify-text-color-success: var(--black);
+  --toastify-color-progress-success: var(--black);
+  --toastify-icon-color-success: var(--black);
+}
+
+.Toastify__toast--success .Toastify__close-button {
+  color: var(--black);
+  opacity: 0.7;
+}

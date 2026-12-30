@@ -41,16 +41,15 @@ export const navItems = [
   },
   {
     label: 'nav_creative_ventures_title',
-    path: 'https://lamechadedios.com/',
-    external: true,
+    path: '/creative-ventures',
+    megamenu: 'creativeVentures',
     children: false,
     visible: true,
   },
   {
     label: 'nav_originals_title',
-    site: '83s',
-    path: '/en-todas-las-canchas',
-    external: true,
+    path: '/originals',
+    megamenu: 'originals',
     children: false,
     visible: true,
   },
@@ -67,6 +66,55 @@ export const navItems = [
     visible: true,
   },
 ];
+
+// Originals with their own landing design; Hygraph `originals` projects are listed after these.
+export const originalsLandings = [
+  {
+    id: 'en-todas-las-canchas',
+    site: '83s',
+    path: '/en-todas-las-canchas',
+    titleKey: 'originals_landing_canchas',
+    image: '/documental/hero.jpg',
+  },
+];
+
+// Creative Ventures only lists projects with their own landing design.
+export const creativeVenturesLandings = [
+  {
+    id: 'la-mecha-de-dios',
+    path: 'https://lamechadedios.com/',
+    title: 'La Mecha de Dios',
+    image: '/creative-ventures/la-mecha-de-dios-encendedores.jpg',
+  },
+  {
+    id: 'cansed',
+    path: '/cansed',
+    title: 'CANSED',
+    image: '/cansed/lemon-tree.jpg',
+  },
+  {
+    id: 'cassetica',
+    path: '/cassetica',
+    title: 'CASSÉTICA',
+    image: '/cassetica/front.jpg',
+  },
+];
+
+export const megamenus = {
+  originals: {
+    landings: originalsLandings,
+    projectsApi: '/api/originals',
+    projectsShown: 2,
+    path: '/originals',
+    viewAllKey: 'originals_view_all',
+  },
+  creativeVentures: {
+    landings: creativeVenturesLandings,
+    projectsShown: 0,
+    path: '/creative-ventures',
+    viewAllKey: 'creative_ventures_view_all',
+  },
+};
 
 export const environments = {
   production: 'production',
@@ -150,3 +198,6 @@ export const galleryImages = [
   { id: 63, src: '/assets/image_63.jpg', alt: 'Image 63', position: 'center' },
   { id: 64, src: '/assets/image_64.jpg', alt: 'Image 64', position: 'center' },
 ];
+
+// Browser key holding the visitor's cookie choice ('granted' | 'denied').
+export const CONSENT_KEY = 'gsd-consent';

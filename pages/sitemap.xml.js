@@ -9,6 +9,8 @@ const NAV_PATHS = {
   nav_homepage_title: '/',
   nav_projects_title: '/projects',
   nav_gallery_title: '/gallery',
+  nav_originals_title: '/originals',
+  nav_creative_ventures_title: '/creative-ventures',
   nav_about_title: '/about',
   nav_contact_title: '/contact',
 };
@@ -43,7 +45,11 @@ export async function getServerSideProps({ req, res }) {
     await rateLimit();
     const projectsResponse = await getProjects(GET_PROJECTS, [defaultLocale]);
     projectSlugs = (projectsResponse?.data?.projects || [])
-      .filter((p) => p.categories?.includes(siteConfig.category))
+      .filter((p) =>
+        p.categories?.some(
+          (c) => c === siteConfig.category || c === 'originals'
+        )
+      )
       .map((p) => `/projects/${p.slug}`);
   } catch (error) {
     // eslint-disable-next-line no-console

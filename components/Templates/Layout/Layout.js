@@ -54,6 +54,7 @@ const Layout = ({
   noPreFooter,
   noContact,
   noChrome,
+  noindex,
 }) => {
   const { t, lang } = useTranslation('common');
   const { config } = useSite();
@@ -104,6 +105,7 @@ const Layout = ({
         <meta charSet="UTF-8" />
         <meta name="description" content={metaDescription} />
         <link rel="canonical" href={canonical} />
+        {noindex && <meta name="robots" content="noindex" />}
 
         {locales.map((loc) => (
           <link
@@ -223,6 +225,7 @@ Layout.propTypes = {
   noPreFooter: PropTypes.bool,
   noContact: PropTypes.bool,
   noChrome: PropTypes.bool,
+  noindex: PropTypes.bool,
 };
 
 export default Layout;
