@@ -17,7 +17,7 @@ const Footer = ({ noPreFooter, noContact }) => {
         >
           <h2 className="text-[4vw] md:text-[40px] lg:text-[40px]">
             <span>Free Style </span>
-            <span className="text-primary-color">Branded Content</span>
+            <span className="text-primary-color">Creativity</span>
           </h2>
           <p className="text-[10px] md:text-[20px] lg:text-[30px]">
             Let&apos;s | Work
