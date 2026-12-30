@@ -20,7 +20,7 @@
   "nav_go_to_gallery_title": "Go to gallery",
   "who_we_are_title": "Who we are",
   "view_all_projects": "View all projects",
-  "studio_tagline": "A creative studio dedicated to Freestyle branded content",
+  "studio_tagline": "A creative studio dedicated to Freestyle Creativity",
   "view_project": "View project",
   "go_to_project": "Go to project",
   "our_customers": "Our clients",
@@ -57,13 +57,14 @@
     "usa": "USA"
   },
   "seo": {
-    "default_description": "Free Style Branded Content is a concept that redefines audiovisual creation by combining design, narrative and mobile technology into a single creative flow. "
+    "default_description": "Free Style Creativity is a concept that redefines audiovisual creation by combining design, narrative and mobile technology into a single creative flow. "
   },
   "cookies": {
     "title": "Cookies",
     "text": "We use analytics cookies (Google Analytics) to understand how the site is used. They are only set if you accept them.",
     "more": "Privacy policy",
     "accept": "Accept",
-    "reject": "Reject"
+    "reject": "Reject",
+    "default_description": "Free Style Creativity is a concept that redefines audiovisual creation by combining design, narrative and mobile technology into a single creative flow. "
   }
 }
