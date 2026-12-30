@@ -11,7 +11,7 @@ export const MarqueeComponent = ({
     {children || (
       <h2 className="flex gap-4 py-2 text-sm uppercase me-10">
         <span> Free Style </span>
-        <span className="font-bold"> Branded Content</span>
+        <span className="font-bold"> CREATIVITY</span>
       </h2>
     )}
   </Marquee>
